@@ -97,7 +97,8 @@ function sair(texto, url) { E.fora = true; fade.textContent = texto; fade.style.
 // a ponta sudeste da estrada: volta para a cidade alta (Porta de Genat) ou, por fora do muro do norte, para Betesda (de onde também se chega aqui)
 function perguntaCidade() { dialogo('', 'Voltar para a cidade, pela Porta de Genat, ou seguir por fora do muro até Betesda?', [['Ainda não', () => recua(12), '#a8957a'], ['Betesda', () => sair('Para Betesda, ao longo do muro do norte…', '../fase-betesda/?de=golgota')], ['Porta de Genat', () => sair('De volta à cidade, pela Porta de Genat…', '../fase-cidade/?de=genat')]]); }
 CENAS.emaus = () => perguntaEmaus();      // Cléopas, no fim da conversa (cenas.js)
-function perguntaEmaus() { dialogo('', 'Deseja seguir pela estrada de Emaús?', [['Ainda não', () => recua(AMOS.length - 14), '#a8957a'], ['Sim', () => emConstrucao('A estrada de Emaús é a próxima parte do caminho (em construção).', AMOS.length - 14)]]); }
+// Emaús: no caminho, ele explica as Escrituras começando por Moisés (Lc 24.27): a próxima fase é o Éden
+function perguntaEmaus() { dialogo('', 'Deseja seguir pela estrada de Emaús?', [['Ainda não', () => recua(AMOS.length - 14), '#a8957a'], ['Sim', () => sair('A estrada de Emaús…', '../fase-eden/')]]); }
 
 // ---------- chegada ----------
 setTimeout(() => {
