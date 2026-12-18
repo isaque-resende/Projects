@@ -8,7 +8,7 @@
 #   - objetos com "glb" e "no": as árvores, as parreiras, os arbustos e as pedras (layout; "f" = de longe, instanciado)
 #   - objetos com "planta": as flores (instanciadas no jogo)
 #   - coleção "Colisao": círculos de colisão, presos ao objeto dono
-#   - "JOGO_inicio", "JOGO_vida", "JOGO_ciencia", "JOGO_fonte", "JOGO_divisao", "JOGO_pisom", "JOGO_giom",
+#   - "JOGO_inicio", "JOGO_vida", "JOGO_ciencia", "JOGO_fonte", "JOGO_rio_entra", "JOGO_divisao", "JOGO_pisom", "JOGO_giom",
 #     "JOGO_hidequel", "JOGO_eufrates", "JOGO_leste": os lugares
 #   - o texto "eden_fixos": a área, o raio andável, a clareira e os cursos do rio
 import bpy, json, math, os, time
@@ -153,7 +153,7 @@ def layout():
     bpy.context.view_layer.update()
     F = json.loads(bpy.data.texts['eden_fixos'].as_string())
     lay = dict(F)
-    for n in ('inicio', 'vida', 'ciencia', 'fonte', 'divisao', 'pisom', 'giom', 'hidequel', 'eufrates', 'leste'): lay[n] = ponto('JOGO_' + n)
+    for n in ('inicio', 'vida', 'ciencia', 'fonte', 'rio_entra', 'divisao', 'pisom', 'giom', 'hidequel', 'eufrates', 'leste'): lay[n] = ponto('JOGO_' + n)
     lay['objetos'] = objetos()
     lay['obst'] = colisao()
     lay['plantas'] = plantas()

@@ -13,7 +13,7 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const CINE = criaCine({ camera, E, chao: (x, z) => terreno(x, z), obstaculos: malhasAltas(scene, [TERRENO, AGUA]), deOnde: () => ({ alvo: CAM.olho.clone(), pos: camera.position.clone() }), fovCena: 36 });
 const CENA = { fase: '', t: 0 };
 const cab = (st, dy = 0) => () => { const h = st.cab || (st.cab = st.o.getObjectByName('Head')); const p = h ? pos(h) : st.o.position.clone().setY(st.o.position.y + 1.5); p.y += dy; return p; };
-const [kx, kz] = LAY.clareira, CLAREIRA = V3(kx, terreno(kx, kz) + 1, kz);      // (no chão da clareira: a 4 m, o alvo ficava dentro da copa, e a lente entrava nela)
+const [kx, kz] = LAY.clareira, CLAREIRA = V3(kx, terreno(kx, kz) + 1, kz), EDEN = V3(LAY.eden[0] - 10, terreno(LAY.eden[0] - 10, LAY.eden[1]) + 1, LAY.eden[1]);      // (no chão da clareira: a 4 m, o alvo ficava dentro da copa, e a lente entrava nela)
 
 // ---------- 0. a estrada de Emaús, na tela escura ----------
 const ESTRADA = [
@@ -28,12 +28,14 @@ function abertura() {
 }
 
 // ---------- 1 e 2. o sétimo dia, e o jardim ----------
+const NEVOA = { near: 0, far: 0 };
 function setimo() {
   CENA.fase = 'setimo';
+  NEVOA.near = scene.fog.near; NEVOA.far = scene.fog.far; scene.fog.near = 260; scene.fog.far = 900;      // (os planos de longe mostram o Éden inteiro: com a névoa do jogo, ficavam lavados)
   CINE.roda([
-    { alvo: () => CLAREIRA, dist: 100, el: 30, yaw: 205, corte: true, fixo: true, k: 1, kd: 1, dur: 6.0, aoEntrar: () => fala('“Assim os céus, e a terra, e todo o seu exército foram acabados.” (Gn 2.1)') },
-    { alvo: () => CLAREIRA, dist: 78, el: 24, yaw: 232, fixo: true, k: 0.5, kd: 0.4, dur: 8.0, aoEntrar: () => fala('“E, havendo Deus acabado no dia sétimo a sua obra, que tinha feito, descansou no sétimo dia de toda a sua obra, que tinha feito.” (Gn 2.2)') },
-    { alvo: () => CLAREIRA, dist: 60, el: 20, yaw: 258, fixo: true, k: 0.5, kd: 0.4, dur: 7.5, aoEntrar: () => fala('“E abençoou Deus o dia sétimo e o santificou; porque nele descansou de toda a sua obra, que Deus criara e fizera.” (Gn 2.3)') },
+    { alvo: () => EDEN, dist: 230, el: 32, yaw: 200, corte: true, fixo: true, k: 1, kd: 1, dur: 6.0, aoEntrar: () => fala('“Assim os céus, e a terra, e todo o seu exército foram acabados.” (Gn 2.1)') },
+    { alvo: () => EDEN.clone().lerp(CLAREIRA, 0.5), dist: 170, el: 26, yaw: 222, fixo: true, k: 0.5, kd: 0.4, dur: 8.0, aoEntrar: () => fala('“E, havendo Deus acabado no dia sétimo a sua obra, que tinha feito, descansou no sétimo dia de toda a sua obra, que tinha feito.” (Gn 2.2)') },
+    { alvo: () => CLAREIRA, dist: 95, el: 22, yaw: 250, fixo: true, k: 0.5, kd: 0.4, dur: 7.5, aoEntrar: () => fala('“E abençoou Deus o dia sétimo e o santificou; porque nele descansou de toda a sua obra, que Deus criara e fizera.” (Gn 2.3)') },
     { alvo: cab(jog, -0.3), dist: 8.5, el: 12, yaw: -70, corte: true, k: 2, kd: 1, titulo: 'O jardim no Éden', dur: 6.5,
       aoEntrar: () => fala('“E plantou o SENHOR Deus um jardim no Éden, da banda do Oriente; e pôs ali o homem que tinha formado.” (Gn 2.8)') },
     { alvo: cab(jog, -0.3), dist: 5.5, el: 9, yaw: -40, k: 1.2, kd: 0.8, dur: 7.5,
@@ -42,6 +44,7 @@ function setimo() {
 }
 function fimAbertura() {
   fala(''); CENA.fase = 'livre';
+  if (NEVOA.far) { scene.fog.near = NEVOA.near; scene.fog.far = NEVOA.far; NEVOA.far = 0; }
   setTimeout(() => { if (CENA.fase === 'livre' && !E.cine) { fala('“E tomou o SENHOR Deus o homem e o pôs no jardim do Éden para o lavrar e o guardar.” (Gn 2.15)'); setTimeout(() => fala(''), 8000); } }, 1500);
 }
 if (DE === 'jardim') { CENA.fase = 'livre'; fade.style.opacity = 0; fade.textContent = ''; }

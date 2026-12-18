@@ -71,6 +71,14 @@ const laco = (forca) => {
   if (!E.jogNoChao) jog.toca(E.jogVy > 0 ? 'Pulo_Ar' : 'Pulo_Queda');
   else if (!andou) jog.toca('Parado');
 
+  // sair do jardim e voltar: a legenda (uma vez cada)
+  const dentro = Math.hypot(pj.x - LAY.jardim[0], pj.z - LAY.jardim[1]) < LAY.jardim[2];
+  if (E.dentro !== undefined && dentro !== E.dentro && !E.fora && !E.cine) {
+    if (!dentro && !E.saiu) { E.saiu = true; fala('Fora do jardim: a terra do Éden. O jardim fica nela, “da banda do Oriente” (Gn 2.8).'); setTimeout(() => fala(''), 7000); }
+    else if (dentro && E.saiu && !E.voltou) { E.voltou = true; fala('De volta ao jardim. “E tomou o SENHOR Deus o homem e o pôs no jardim do Éden para o lavrar e o guardar.” (Gn 2.15)'); setTimeout(() => fala(''), 8000); }
+  }
+  E.dentro = dentro;
+
   // os animais, a água e os frutos da árvore da vida (um brilho que respira)
   animaisPasso(dt, pj); cenasPasso(dt);
   if (AGUA) AGUA.material.emissiveIntensity = 0.3 + 0.08 * Math.sin(t * 1.3);

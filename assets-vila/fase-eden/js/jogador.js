@@ -23,8 +23,9 @@ const LUZ_VESTE = new THREE.MeshStandardMaterial({ color: 0xfff3d8, emissive: 0x
 jog.o.traverse((m) => { if (m.isMesh) { m.material = LUZ_VESTE; m.castShadow = true; } });
 const AURA = new THREE.PointLight(0xffe2a6, 6, 5.5, 1.6); AURA.position.set(0, 1.1, 0); jog.o.add(AURA);
 
-const RAIO = LAY.raio, [AX0, AX1, AZ0, AZ1] = LAY.area;
-const naArea = (x, z) => x > AX0 && x < AX1 && z > AZ0 && z < AZ1 && Math.hypot(x, z * 1.08) < RAIO;
+const [AX0, AX1, AZ0, AZ1] = LAY.area, [ECX, ECZ, ERX, ERZ] = LAY.eden;
+const rEden = (x, z) => Math.hypot((x - ECX) / ERX, (z - ECZ) / ERZ);      // 1 na borda da terra do Éden (depois, as colinas)
+const naArea = (x, z) => x > AX0 && x < AX1 && z > AZ0 && z < AZ1 && rEden(x, z) < 0.95;
 const alturaEm = (x, z) => terreno(x, z);
 
 // ---------- câmera ----------
@@ -75,4 +76,4 @@ const ctl = criaControles({ dom: renderer.domElement, E, zoom: () => [DMIN, DMAX
 const { tecla, JOY, toqueTela } = ctl;
 const fw = new THREE.Vector3(), rt = new THREE.Vector3(), mv = new THREE.Vector3();
 
-export { ajustaLente, jog, camera, ctl, tecla, JOY, toqueTela, fw, rt, mv, naArea, alturaEm, camPasso, CAM, livre, AURA };
+export { ajustaLente, jog, camera, ctl, tecla, JOY, toqueTela, fw, rt, mv, naArea, alturaEm, camPasso, CAM, livre, AURA, rEden };

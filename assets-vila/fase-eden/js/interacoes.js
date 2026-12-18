@@ -14,12 +14,20 @@ INT.coisa('a árvore da ciência do bem e do mal', ...P('ciencia'), [
   '“E ordenou o SENHOR Deus ao homem, dizendo: De toda árvore do jardim comerás livremente, mas da árvore da ciência do bem e do mal, dela não comerás; porque, no dia em que dela comeres, certamente morrerás.” (Gn 2.16-17)',
   'Adaptação: o texto não diz que fruto era (não era, necessariamente, uma maçã). Os frutos vermelhos são do jogo.',
 ], { r: 4.2, verbo: 'olhar a árvore da ciência' });
-INT.coisa('a fonte do rio', ...P('fonte'), [
-  '“E saía um rio do Éden para regar o jardim; e dali se dividia e se tornava em quatro braços.” (Gn 2.10)',
+INT.coisa('o rio', ...P('fonte'), [
+  '“E saía um rio do Éden para regar o jardim…” (Gn 2.10)',
+  'O rio vem das colinas do Éden, a oeste, e corre para o jardim.',
 ], { r: 5.0, verbo: 'olhar o rio' });
+INT.coisa('onde o rio entra no jardim', ...P('rio_entra'), [
+  '“E saía um rio do Éden para regar o jardim…” (Gn 2.10)',
+], { r: 5.0, verbo: 'olhar o rio' });
+INT.coisa('a entrada do jardim', ...P('leste'), [
+  '“E plantou o SENHOR Deus um jardim no Éden, da banda do Oriente.” (Gn 2.8)',
+  'O jardim fica dentro da terra do Éden, a leste. Daqui se vê o Éden em volta.',
+], { r: 5.0, verbo: 'olhar a entrada do jardim' });
 INT.coisa('onde o rio se divide', ...P('divisao'), [
   '“…e dali se dividia e se tornava em quatro braços.” (Gn 2.10)',
-  'O texto dá o nome dos quatro: Pisom, Giom, Hidéquel e Eufrates. O lugar exato do Éden não se sabe.',
+  'O rio atravessa o jardim e, ao sair dele, se divide. O texto dá o nome dos quatro: Pisom, Giom, Hidéquel e Eufrates. O lugar exato do Éden não se sabe.',
 ], { r: 4.5, verbo: 'olhar a divisão do rio' });
 INT.coisa('o Pisom', ...P('pisom'), [
   '“O nome do primeiro é Pisom: este é o que rodeia toda a terra de Havilá, onde há ouro. E o ouro dessa terra é bom: ali há o bdélio e a pedra sardônica.” (Gn 2.11-12)',

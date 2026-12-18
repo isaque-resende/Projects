@@ -25,8 +25,8 @@ const LISTA = [
   ['a raposa', 'raposa', 0.45, "shu'al", 'שׁוּעָל'],
   ['a pomba', 'pomba1', 0.28, 'yonah', 'יוֹנָה'],
 ];
-const RAIO = LAY.raio;
-const livre = (x, z) => Math.hypot(x, z * 1.08) < RAIO - 6 && distRio(x, z) > 1.5 && !CIRC.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 1.2);
+const [ECX, ECZ, ERX, ERZ] = LAY.eden, [GX, GZ, RJ] = LAY.jardim;
+const livre = (x, z) => Math.hypot((x - ECX) / ERX, (z - ECZ) / ERZ) < 0.88 && distRio(x, z) > 1.5 && Math.abs(Math.hypot(x - GX, z - GZ) - RJ) > 3 && !CIRC.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 1.2);
 function lugar(cx, cz, r) {
   for (let i = 0; i < 200; i++) { const a = rnd() * Math.PI * 2, d = rnd() * r, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (livre(x, z)) return new THREE.Vector3(x, terreno(x, z), z); }
   return new THREE.Vector3(cx, terreno(cx, cz), cz);
@@ -35,8 +35,8 @@ function lugar(cx, cz, r) {
 const ANIMAIS = [];
 let primeira = true;
 for (const [i, [nome, modelo, alto, heb, hebr]] of LISTA.entries()) {
-  // em volta do jardim, num anel (uns perto do começo, outros perto do rio e das árvores do meio)
-  const a = (i / LISTA.length) * Math.PI * 2 + 0.3, casa = lugar(Math.cos(a) * 24, Math.sin(a) * 22, 8);
+  // metade dentro do jardim, metade nos campos do Éden, logo fora da orla (os do campo vêm quando Adão sai)
+  const a = (i / LISTA.length) * Math.PI * 2 + 0.3, rr = i % 2 ? RJ * 0.55 : RJ + 16, casa = lugar(GX + Math.cos(a) * rr, GZ + Math.sin(a) * rr, 7);
   const st = ator(gAni[modelo], alto, casa.x, casa.z, rnd() * 6.28, rnd() < 0.5 ? 'Comer' : 'Parado');
   const A = { st, nome, heb, hebr, casa, alvo: null, espera: 1 + rnd() * 4, nomeado: false, vel: alto > 1.2 ? 0.9 : 0.6 };
   ANIMAIS.push(A);

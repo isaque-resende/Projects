@@ -21,6 +21,18 @@ Lucas não diz quais textos Jesus explicou no caminho. Começar pelo Éden é **
 promessa do Redentor é **tradição** (cristã em geral). Jesus continua aparecendo só na estrada de Emaús, como o estranho
 de capuz; no Éden ele não aparece, e as palavras dele são só as de Lc 24.25-27.
 
+## A geografia (Gn 2.8-14)
+
+O Éden é a terra; o jardim fica dentro dela, "da banda do Oriente" (Gn 2.8). No mapa:
+
+- **a terra do Éden:** prados e colinas baixas, com árvores esparsas e flores; os animais pastam pelos campos;
+- **o jardim:** na parte leste, fechado por uma orla viva de árvores e moitas, com a entrada a leste (por onde se sairá:
+  Gn 3.24, "ao oriente do jardim"); dentro, as árvores de fruto e, no meio, as duas árvores (Gn 2.9);
+- **o rio:** nasce nas colinas do Éden, a noroeste, corre para o jardim, atravessa-o regando e, ao sair, ao sul, divide-se
+  em quatro braços que seguem pela terra do Éden (Gn 2.10-14).
+
+Adão começa dentro do jardim (Gn 2.15) e pode sair para a terra do Éden e voltar.
+
 ## Rótulos usados nesta fase
 
 | O quê | Rótulo | Fonte |
@@ -54,12 +66,14 @@ Os letreiros de tradição aparecem na tela com a obra e a página, separados do
 
 ### 2. O jardim (Gn 2.8-20) — a parte jogável desta primeira versão
 
-O jogador anda como Adão, envolto em luz (tradição, PP 45). Ao entrar, a legenda: "E plantou o SENHOR Deus um jardim no
+O jogador anda como Adão, envolto em luz (tradição, PP 45), dentro do jardim e pela terra do Éden. Antes, a câmera mostra o Éden de longe e chega ao jardim, a leste. A legenda: "E plantou o SENHOR Deus um jardim no
 Éden, da banda do Oriente; e pôs ali o homem que tinha formado." (Gn 2.8).
 
 | Lugar | O que se faz | Texto |
 |---|---|---|
-| o rio | olhar | Gn 2.10 |
+| o rio, nas colinas do Éden, e onde ele entra no jardim | olhar | Gn 2.10 |
+| a entrada do jardim, a leste | olhar | Gn 2.8 |
+| sair do jardim e voltar | legenda | Gn 2.8; Gn 2.15 |
 | cada um dos quatro braços (Pisom, Giom, Hidéquel, Eufrates) | olhar | Gn 2.11-14 |
 | a árvore da vida | olhar | Gn 2.9 |
 | a árvore da ciência do bem e do mal | olhar; a ordem de Deus, só citada | Gn 2.9; 2.16-17 |

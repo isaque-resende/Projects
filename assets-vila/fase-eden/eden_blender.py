@@ -7,15 +7,17 @@
 #
 # Coordenadas do jogo (three.js): x (leste), y (altura); o norte é -z. No Blender: (x, -z, y), o norte é +y.
 #
-# O lugar (Gn 2.8-14):
-#   - "plantou o SENHOR Deus um jardim no Éden, da banda do Oriente" (2.8): um prado largo, cercado de colinas baixas;
-#   - "toda árvore agradável à vista e boa para comida" (2.9): figueiras, romãzeiras, amendoeiras floridas, oliveiras,
-#     alfarrobeiras e parreiras do kit, em bosques, com clareiras de flores entre eles;
-#   - "a árvore da vida no meio do jardim, e a árvore da ciência do bem e do mal" (2.9): as duas numa clareira no centro;
-#   - "saía um rio do Éden para regar o jardim; e dali se dividia e se tornava em quatro braços" (2.10): o rio nasce ao
-#     norte, atravessa o jardim e se divide em quatro no sul (Pisom, Giom, Hidéquel e Eufrates: 2.11-14). Os braços são
-#     rasos: o jogador anda neles com água pelo tornozelo. O lugar exato é desconhecido (o texto dá os nomes).
-#   - o leste (por onde se sairá, Gn 3.24) é a entrada do jardim nesta versão.
+# O lugar (Gn 2.8-14). O Éden é a terra; o jardim fica dentro dela, a leste:
+#   - "plantou o SENHOR Deus um jardim no Éden, da banda do Oriente" (2.8): o Éden é uma terra larga de prados e colinas
+#     baixas, com árvores esparsas; o jardim fica na parte leste dela, fechado por uma orla viva de árvores e moitas,
+#     com a entrada no leste (por onde se sairá: Gn 3.24, "ao oriente do jardim");
+#   - "toda árvore agradável à vista e boa para comida" (2.9): dentro do jardim, figueiras, romãzeiras, amendoeiras
+#     floridas, oliveiras, alfarrobeiras e parreiras do kit, em bosques, com clareiras de flores entre eles;
+#   - "a árvore da vida no meio do jardim, e a árvore da ciência do bem e do mal" (2.9): as duas numa clareira no meio;
+#   - "saía um rio do Éden para regar o jardim; e dali se dividia e se tornava em quatro braços" (2.10): o rio nasce nas
+#     colinas do Éden, a noroeste, corre para o leste, entra no jardim, atravessa-o regando e, ao sair, ao sul, divide-se
+#     em quatro (Pisom, Giom, Hidéquel e Eufrates: 2.11-14), que seguem pela terra do Éden. Os braços são rasos: o
+#     jogador anda neles com água pelo tornozelo. O lugar exato é desconhecido (o texto dá os nomes).
 import bpy, bmesh, math, json, os, random, sys
 from mathutils import Vector, Matrix
 from mathutils.kdtree import KDTree
@@ -34,22 +36,30 @@ def sm(e0, e1, x):
     return k * k * (3 - 2 * k)
 
 
-X0, X1, Z0, Z1 = -76.0, 76.0, -70.0, 70.0
-RAIO = 54.0                              # até onde se anda; depois, as colinas
-VIDA = (2.0, -3.0)                       # a árvore da vida, no meio do jardim
-CIENCIA = (11.0, 3.5)                    # a árvore da ciência do bem e do mal, ao lado
+# ---------------- o traçado ----------------
+X0, X1, Z0, Z1 = -128.0, 148.0, -118.0, 118.0
+EDEN = (10.0, 0.0, 112.0, 88.0)          # a terra do Éden onde se anda: centro x, z e os raios (elipse); depois, as colinas
+JARDIM = (62.0, 0.0, 34.0)               # o jardim, a leste: centro x, z e o raio da orla
+GX_, GZ_, RJ = JARDIM
+VIDA = (GX_ - 4.0, GZ_ - 3.0)            # a árvore da vida, no meio do jardim
+CIENCIA = (GX_ + 5.0, GZ_ + 3.5)         # a árvore da ciência do bem e do mal, ao lado
 CLAREIRA = ((VIDA[0] + CIENCIA[0]) / 2, (VIDA[1] + CIENCIA[1]) / 2)
-INICIO = (40.0, 4.0)                     # o leste: onde o jogador começa, olhando para o oeste
-# o rio: da fonte ao norte até a divisão, ao sul; daí, os quatro braços (Gn 2.10-14)
-RIO = [(-6, -72), (-9, -58), (-6, -44), (-13, -30), (-18, -16), (-12, -2), (-7, 12), (0, 24), (3, 33)]
+INICIO = (GX_ + 20.0, GZ_ + 3.0)         # dentro do jardim, a leste das árvores, olhando para o oeste
+# o rio: da fonte, nas colinas a noroeste do Éden, até o jardim; dentro dele; e a divisão, logo ao sair, ao sul
+RIO = [(-110, -88), (-88, -66), (-62, -50), (-34, -40), (-8, -32), (16, -26), (32, -20), (40, -12), (45, -2), (48, 9),
+       (55, 20), (60, 30), (61, 41)]
 FORK = RIO[-1]
 BRACOS = {
-    'pisom':    [FORK, (-8, 40), (-22, 50), (-36, 60), (-48, 72)],
-    'giom':     [FORK, (0, 44), (-3, 56), (-4, 74)],
-    'hidequel': [FORK, (12, 42), (22, 52), (30, 64), (36, 76)],
-    'eufrates': [FORK, (16, 36), (32, 40), (48, 44), (64, 48), (80, 50)],
+    'pisom':    [FORK, (50, 52), (30, 62), (6, 72), (-22, 84), (-50, 100), (-80, 116)],
+    'giom':     [FORK, (60, 60), (56, 80), (52, 100), (50, 120)],
+    'hidequel': [FORK, (74, 54), (92, 70), (110, 88), (126, 108)],
+    'eufrates': [FORK, (80, 46), (102, 50), (124, 54), (150, 58)],
 }
 MEIA_RIO, MEIA_BRACO, FUNDO = 1.9, 1.3, 0.5
+# os vãos na orla do jardim (ângulo em graus, medido do leste, e meia-abertura): a entrada a leste; por onde o rio entra
+# (a noroeste) e por onde sai (ao sul)
+def ang_de(x, z): return math.degrees(math.atan2(z - GZ_, x - GX_))
+VAOS = [(0.0, 9.0)]
 
 
 def catmull(p0, p1, p2, p3, t):
@@ -71,6 +81,9 @@ TODOS = [(p, w) for _, A, w in CURSOS for p in A]
 KD = KDTree(len(TODOS))
 for i, (p, w) in enumerate(TODOS): KD.insert(Vector((p.x, p.y, 0)), i)
 KD.balance()
+# onde o rio cruza a orla do jardim: vira vão
+for p in CURSOS[0][1]:
+    if abs(math.hypot(p.x - GX_, p.y - GZ_) - RJ) < 0.6: VAOS.append((ang_de(p.x, p.y), 7.0))
 
 
 def dist_rio(x, z):
@@ -81,12 +94,25 @@ def dist_rio(x, z):
     return m, w
 
 
+def r_eden(x, z):      # 1 na borda da terra andável do Éden
+    return math.hypot((x - EDEN[0]) / EDEN[2], (z - EDEN[1]) / EDEN[3])
+
+
+def no_jardim(x, z, m=0.0): return math.hypot(x - GX_, z - GZ_) < RJ - m
+
+
+def no_vao(x, z):
+    a = ang_de(x, z)
+    return any(abs((a - c + 180) % 360 - 180) < w for c, w in VAOS)
+
+
 # ---------------- relevo ----------------
 def h_base(x, z):
-    r = math.hypot(x, z * 1.08)
-    h = 0.55 * math.sin(x * 0.071 + 0.4) * math.cos(z * 0.053 - 0.7) + 0.35 * math.sin((x + z) * 0.038 + 1.1) + 0.2 * math.sin(x * 0.17) * math.sin(z * 0.15)
-    h += 7.5 * sm(RAIO - 4, RAIO + 16, r) + 2.5 * sm(RAIO + 10, RAIO + 26, r) * (0.6 + 0.4 * math.sin(math.atan2(z, x) * 5))      # as colinas em volta
-    h -= 0.2 * math.exp(-((x - CLAREIRA[0]) ** 2 + (z - CLAREIRA[1]) ** 2) / 300)      # a clareira, um pouco mais baixa e plana
+    r = r_eden(x, z)
+    h = 0.7 * math.sin(x * 0.045 + 0.4) * math.cos(z * 0.04 - 0.7) + 0.4 * math.sin((x + z) * 0.03 + 1.1) + 0.2 * math.sin(x * 0.13) * math.sin(z * 0.11)
+    h += 9.0 * sm(0.93, 1.15, r) + 3.0 * sm(1.08, 1.3, r) * (0.6 + 0.4 * math.sin(math.atan2(z, x) * 5))      # as colinas em volta do Éden
+    h += 2.5 * sm(40, -40, x) * sm(0.6, 1.0, r)                                                            # o oeste sobe para as colinas de onde vem o rio
+    h -= 0.2 * math.exp(-((x - CLAREIRA[0]) ** 2 + (z - CLAREIRA[1]) ** 2) / 300)                           # a clareira, um pouco mais baixa e plana
     return h
 
 
@@ -118,6 +144,7 @@ def mat_vc(nome, dupla=False):
 
 def hexc(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1.0,)
 COR = {'grama': hexc('93ad4c'), 'grama2': hexc('7f9c40'), 'grama3': hexc('a6b85a'), 'beira': hexc('b7b07a'), 'leito': hexc('a39467'),
+       'prado': hexc('a9b462'), 'prado2': hexc('b8bd72'), 'prado3': hexc('9aaa56'),
        'colina': hexc('8ea24c'), 'colina2': hexc('9aa95c'), 'pedra': hexc('c9bd9e'), 'clareira': hexc('a2b85c')}
 
 
@@ -125,9 +152,15 @@ def ruido(x, z): return 0.5 + 0.3 * math.sin(x * 0.21 + 3.1) * math.cos(z * 0.17
 def tom(c, k): return tuple(min(1, v * k) for v in c[:3]) + (1,)
 
 
-# terreno: grade de 1 m onde se anda, de 2 m nas colinas
-GX = [float(x) for x in range(int(X0), -58, 2)] + [float(x) for x in range(-58, 59)] + [float(x) for x in range(60, int(X1) + 1, 2)]
-GZ = [float(z) for z in range(int(Z0), -58, 2)] + [float(z) for z in range(-58, 59)] + [float(z) for z in range(60, int(Z1) + 1, 2)]
+# terreno: grade de 1 m no jardim e em volta dele; de 2,5 m na terra do Éden e nas colinas
+def eixo(a, b, f0, f1, fino=1.0, largo=2.5):
+    v = []; x = a
+    while x <= b + 1e-6:
+        v.append(round(x, 3)); x += fino if f0 <= x < f1 else largo
+    if v[-1] < b: v.append(b)
+    return v
+GX = eixo(X0, X1, GX_ - RJ - 10, GX_ + RJ + 10)
+GZ = eixo(Z0, Z1, GZ_ - RJ - 10, GZ_ + RJ + 10)
 NX, NZ = len(GX) - 1, len(GZ) - 1
 bm = bmesh.new(); vs = []
 for i in range(NX + 1):
@@ -143,16 +176,17 @@ me = bpy.data.meshes.new('Eden_Terreno'); bm.to_mesh(me); bm.free()
 ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
 for p in me.polygons:
     c = p.center; x, z = c.x, -c.y; n = p.normal
-    d, w = dist_rio(x, z); r = math.hypot(x, z * 1.08); j = random.random() * 0.05
+    d, w = dist_rio(x, z); r = r_eden(x, z); j = random.random() * 0.05
     if d < 0.2: col = tom(COR['leito'], 0.95 + j)
     elif d < 0.9: col = tom(COR['beira'], 0.96 + j)
     elif math.hypot(x - CLAREIRA[0], z - CLAREIRA[1]) < 9: col = tom(COR['clareira'], 0.97 + j)
-    elif r > RAIO + 2:
+    elif r > 0.98:
         rr = ruido(x * 0.6, z * 0.6); col = tom(COR['colina'] if rr < 0.55 else COR['colina2'], 0.95 + j)
         if abs(n.z) < 0.75 and rr > 0.7: col = tom(COR['pedra'], 0.95 + j)
-    else:
-        rr = ruido(x, z); base = COR['grama'] if rr < 0.45 else COR['grama2'] if rr < 0.68 else COR['grama3']
-        col = tom(base, 0.97 + j)
+    elif no_jardim(x, z):      # o jardim: a grama mais verde e mais viva
+        rr = ruido(x, z); col = tom(COR['grama'] if rr < 0.45 else COR['grama2'] if rr < 0.68 else COR['grama3'], 0.97 + j)
+    else:                      # a terra do Éden: prado mais claro
+        rr = ruido(x * 0.7, z * 0.7); col = tom(COR['prado'] if rr < 0.45 else COR['prado3'] if rr < 0.65 else COR['prado2'], 0.97 + j)
     for li in p.loop_indices: ca.data[li].color_srgb = col
 terr = bpy.data.objects.new('Eden_Terreno', me); col_exp.objects.link(terr)
 terr.data.materials.append(mat_vc('Terreno'))
@@ -263,14 +297,7 @@ for o, (x, z) in ((v, VIDA), (c, CIENCIA)):
 empty_ref('JOGO_vida', VIDA[0], VIDA[1], tipo='SPHERE', tam=1.0)
 empty_ref('JOGO_ciencia', CIENCIA[0], CIENCIA[1], tipo='SPHERE', tam=1.0)
 
-
-# ---------------- árvores de fruto, em bosques ----------------
-FRUTO = [('figueiras\\figueiras.glb', ['Figueira1_Jovem_ComFruta', 'Figueira2_Larga_ComFruta', 'Figueira4_Grande_ComFruta'], 5.0),
-         ('romanzeiras\\romanzeiras.glb', ['Romanzeira1_Jovem_ComFruta', 'Romanzeira2_Pomar_ComFruta', 'Romanzeira4_Aberta_ComFruta'], 3.8),
-         ('amendoeiras\\amendoeiras.glb', ['Amendoeira1_Jovem_Florida', 'Amendoeira2_Pomar_Florida', 'Amendoeira3_Selvagem_Florida'], 5.0),
-         ('oliveiras\\oliveiras.glb', ['Oliveira1_Jovem', 'Oliveira3_Vaso', 'Oliveira4_Ancia'], 4.6),
-         ('alfarrobeiras\\alfarrobeiras.glb', ['Alfarrobeira1_Jovem', 'Alfarrobeira2_Pomar'], 5.2)]
-LIVRES = [(CLAREIRA[0], CLAREIRA[1], 10.5), (INICIO[0], INICIO[1], 7.0)]
+LIVRES = [(CLAREIRA[0], CLAREIRA[1], 10.5), (INICIO[0], INICIO[1], 6.0)]
 
 
 def livre(x, z, folga):
@@ -282,74 +309,123 @@ def livre(x, z, folga):
     return True
 
 
+# ---------------- a orla do jardim: árvores e moitas juntas, com os vãos (a entrada a leste e o rio) ----------------
+ORLA = [('lentiscos\\lentiscos.glb', 'Lentisco3_ArbustoAlto', 3.2), ('lentiscos\\lentiscos.glb', 'Lentisco4_Arvoreta', 4.2),
+        ('oliveiras\\oliveiras.glb', 'Oliveira2_Retorcida', 4.4), ('terebintos\\terebintos.glb', 'Terebinto1_Jovem_Verao', 5.0),
+        ('amendoeiras\\amendoeiras.glb', 'Amendoeira2_Pomar_Florida', 4.6)]
+MOITA = [('lentiscos\\lentiscos.glb', 'Lentisco2_MoitaMedia'), ('lentiscos\\lentiscos.glb', 'Lentisco1_MoitaBaixa')]
+n_orla = 0; passo_orla = 3.4
+na = int(2 * math.pi * RJ / passo_orla)
+for i in range(na):
+    a = 2 * math.pi * (i + random.uniform(-0.2, 0.2)) / na
+    rr = RJ + random.uniform(-0.6, 1.4); x, z = GX_ + math.cos(a) * rr, GZ_ + math.sin(a) * rr
+    if no_vao(x, z) or dist_rio(x, z)[0] < 2.0: continue
+    if i % 2 == 0:
+        arq, no, alto = random.choice(ORLA)
+        o = poe(arq, no, x, z, random.uniform(0, 6.28), alto / altura_kit(arq, no) * random.uniform(0.9, 1.15), afunda=0.1)
+        rcol = 0.55
+    else:
+        arq, no = random.choice(MOITA)
+        o = poe(arq, no, x, z, random.uniform(0, 6.28), random.uniform(1.0, 1.3), afunda=0.05)
+        rcol = 0.7
+    if o is not None: circulo('COL_' + o.name, x, z, rcol, o); n_orla += 1
+    # a orla fecha de verdade: um círculo entre um e outro (o jogador entra e sai só pelos vãos)
+    for f in (0.33, 0.66):
+        a2 = 2 * math.pi * (i + f) / na; x2, z2 = GX_ + math.cos(a2) * (RJ + 0.4), GZ_ + math.sin(a2) * (RJ + 0.4)
+        if not no_vao(x2, z2) and dist_rio(x2, z2)[0] > 2.0: circulo('COL_Orla_%d_%d' % (i, int(f * 10)), x2, z2, 1.0)
+for x, z, r in [(GX_ + math.cos(2 * math.pi * i / na) * RJ, GZ_ + math.sin(2 * math.pi * i / na) * RJ, 3.0) for i in range(na)]:
+    ARVORES.append((x, z, r))
+
+# ---------------- dentro do jardim: árvores de fruto, em bosques ----------------
+FRUTO = [('figueiras\\figueiras.glb', ['Figueira1_Jovem_ComFruta', 'Figueira2_Larga_ComFruta', 'Figueira4_Grande_ComFruta'], 5.0),
+         ('romanzeiras\\romanzeiras.glb', ['Romanzeira1_Jovem_ComFruta', 'Romanzeira2_Pomar_ComFruta', 'Romanzeira4_Aberta_ComFruta'], 3.8),
+         ('amendoeiras\\amendoeiras.glb', ['Amendoeira1_Jovem_Florida', 'Amendoeira2_Pomar_Florida', 'Amendoeira3_Selvagem_Florida'], 5.0),
+         ('oliveiras\\oliveiras.glb', ['Oliveira1_Jovem', 'Oliveira3_Vaso', 'Oliveira4_Ancia'], 4.6),
+         ('alfarrobeiras\\alfarrobeiras.glb', ['Alfarrobeira1_Jovem', 'Alfarrobeira2_Pomar'], 5.2)]
+
+
 def bosque(x, z):      # onde ficam os bosques (as clareiras de flores ficam entre eles)
-    return 0.5 + 0.35 * math.sin(x * 0.09 + 1.0) * math.cos(z * 0.08 - 0.5) + 0.15 * math.sin((x - z) * 0.05)
+    return 0.5 + 0.35 * math.sin(x * 0.11 + 1.0) * math.cos(z * 0.1 - 0.5) + 0.15 * math.sin((x - z) * 0.06)
 
 
 n_arv = 0
 for _ in range(3000):
-    if n_arv >= 64: break
-    x, z = random.uniform(-RAIO + 3, RAIO - 3), random.uniform(-RAIO + 3, RAIO - 3)
-    if math.hypot(x, z * 1.08) > RAIO - 3 or bosque(x, z) < 0.52 or not livre(x, z, 0.62): continue
+    if n_arv >= 46: break
+    a = random.uniform(0, 2 * math.pi); rr = math.sqrt(random.random()) * (RJ - 5)
+    x, z = GX_ + math.cos(a) * rr, GZ_ + math.sin(a) * rr
+    if bosque(x, z) < 0.5 or not livre(x, z, 0.62): continue
     arq, nomes, alto = random.choice(FRUTO)
     no = random.choice(nomes); k = alto / altura_kit(arq, no) * random.uniform(0.85, 1.15)
     o = poe(arq, no, x, z, random.uniform(0, 6.28), k, afunda=0.1)
     if o is not None: circulo('COL_' + o.name, x, z, 0.45, o); ARVORES.append((x, z, 4.2)); n_arv += 1
-# parreiras num poste, perto do rio
+# parreiras num poste, perto do rio, dentro do jardim
 for _ in range(400):
-    if n_arv >= 72: break
-    x, z = random.uniform(-30, 30), random.uniform(-45, 30)
+    if n_arv >= 54: break
+    a = random.uniform(0, 2 * math.pi); rr = math.sqrt(random.random()) * (RJ - 4)
+    x, z = GX_ + math.cos(a) * rr, GZ_ + math.sin(a) * rr
     if not (2.6 < dist_rio(x, z)[0] < 5.0) or not livre(x, z, 0.5): continue
     o = poe('parreiras\\parreiras_v2.glb', random.choice(['Parreira2_Poste', 'Parreira4_Braco']), x, z, random.uniform(0, 6.28), 1.0, afunda=0.05)
     if o is not None: circulo('COL_' + o.name, x, z, 0.35, o); ARVORES.append((x, z, 2.5)); n_arv += 1
-# lentiscos (arbustos) na beira dos bosques
-for _ in range(600):
-    if n_arv >= 96: break
-    x, z = random.uniform(-RAIO + 2, RAIO - 2), random.uniform(-RAIO + 2, RAIO - 2)
-    if math.hypot(x, z * 1.08) > RAIO - 2 or not (0.42 < bosque(x, z) < 0.55) or not livre(x, z, 0.5): continue
-    o = poe('lentiscos\\lentiscos.glb', random.choice(['Lentisco1_MoitaBaixa', 'Lentisco2_MoitaMedia']), x, z, random.uniform(0, 6.28), random.uniform(0.8, 1.1), afunda=0.05)
-    if o is not None: circulo('COL_' + o.name, x, z, 0.5, o); ARVORES.append((x, z, 1.8)); n_arv += 1
+
+# ---------------- a terra do Éden, fora do jardim: árvores esparsas, grandes ----------------
+SOLTAS = [('terebintos\\terebintos.glb', 'Terebinto3_CopaLarga_Verao', 8.0), ('terebintos\\terebintos.glb', 'Terebinto2_Multicaule_Verao', 6.5),
+          ('alfarrobeiras\\alfarrobeiras.glb', 'Alfarrobeira4_Velha', 6.0), ('pinheiros\\pinheiros.glb', 'Pinheiro4_Velho', 9.0),
+          ('amendoeiras\\amendoeiras.glb', 'Amendoeira4_Ancia_Florida', 5.5)]
+n_eden = 0
+for _ in range(3000):
+    if n_eden >= 34: break
+    x, z = random.uniform(X0, X1), random.uniform(Z0, Z1)
+    if r_eden(x, z) > 0.94 or math.hypot(x - GX_, z - GZ_) < RJ + 6 or not livre(x, z, 1.4): continue
+    arq, no, alto = random.choice(SOLTAS)
+    o = poe(arq, no, x, z, random.uniform(0, 6.28), alto / altura_kit(arq, no) * random.uniform(0.85, 1.2), afunda=0.15)
+    if o is not None: circulo('COL_' + o.name, x, z, 0.6, o); ARVORES.append((x, z, 10.0)); n_eden += 1
 # nas colinas em volta (de longe, instanciadas, sem colisão): poucas, só para fechar o horizonte (pesam no celular)
 n_longe = 0
-for _ in range(1500):
-    if n_longe >= 45: break
+for _ in range(3000):
+    if n_longe >= 40: break
     x, z = random.uniform(X0 + 4, X1 - 4), random.uniform(Z0 + 4, Z1 - 4)
-    r = math.hypot(x, z * 1.08)
-    if r < RAIO + 6 or r > RAIO + 18 or dist_rio(x, z)[0] < 3: continue
-    if random.random() < 0.6: continue
-    n_longe += 1
+    r = r_eden(x, z)
+    if r < 1.04 or r > 1.2 or dist_rio(x, z)[0] < 3: continue
     arq, no, alto = random.choice([('terebintos\\terebintos.glb', 'Terebinto3_CopaLarga_Verao', 7.0), ('pinheiros\\pinheiros.glb', 'Pinheiro2_Reto', 9.0),
-                                   ('oliveiras\\oliveiras.glb', 'Oliveira4_Ancia', 5.0), ('amendoeiras\\amendoeiras.glb', 'Amendoeira3_Selvagem_Florida', 5.0)])
-    poe(arq, no, x, z, random.uniform(0, 6.28), alto / altura_kit(arq, no) * random.uniform(0.85, 1.2), afunda=0.15, longe=True)
-# pedras na beira do rio e na fonte
+                                   ('oliveiras\\oliveiras.glb', 'Oliveira4_Ancia', 5.0)])
+    poe(arq, no, x, z, random.uniform(0, 6.28), alto / altura_kit(arq, no) * random.uniform(0.85, 1.2), afunda=0.15, longe=True); n_longe += 1
+# pedras na beira do rio
 ROCHAS = ['Rocha%d' % i for i in range(1, 10)]
-for _ in range(500):
-    x, z = random.uniform(-40, 60), random.uniform(-70, 70)
+for _ in range(900):
+    x, z = random.uniform(X0, X1), random.uniform(Z0, Z1)
     d = dist_rio(x, z)[0]
-    if not (0.4 < d < 1.6) or random.random() < 0.85: continue
+    if not (0.4 < d < 1.6) or random.random() < 0.8 or r_eden(x, z) > 1.0: continue
     k = random.uniform(0.35, 0.75)
     o = poe('casa-porta\\rochas.glb', random.choice(ROCHAS), x, z, random.uniform(0, 6.28), k, afunda=0.15)
-    if o is not None and k > 0.6 and math.hypot(x, z) < RAIO: circulo('COL_' + o.name, x, z, 0.3 * k + 0.1, o)
+    if o is not None and k > 0.6: circulo('COL_' + o.name, x, z, 0.3 * k + 0.1, o)
 
-# ---------------- flores (instanciadas) ----------------
+# ---------------- flores (instanciadas): muitas no jardim, poucas no Éden ----------------
 FLORES = sorted(n for (a, n) in PROTO if a == 'flores\\flores.glb' and n.startswith('Flor_') and not n.endswith('Mancha'))
-for _ in range(900):
-    x, z = random.uniform(-RAIO, RAIO), random.uniform(-RAIO, RAIO)
-    if math.hypot(x, z * 1.08) > RAIO + 4 or dist_rio(x, z)[0] < 0.8 or not livre(x, z, 0.25): continue
-    if bosque(x, z) > 0.6 and random.random() < 0.7: continue          # mais flores nas clareiras
-    poe('flores\\flores.glb', random.choice(FLORES), x, z, random.uniform(0, 6.28), random.uniform(0.8, 1.3), afunda=0.02, planta=True)
+n_fl = 0
+for _ in range(4000):
+    if n_fl >= 520: break
+    if random.random() < 0.62:
+        a = random.uniform(0, 2 * math.pi); rr = math.sqrt(random.random()) * (RJ - 1); x, z = GX_ + math.cos(a) * rr, GZ_ + math.sin(a) * rr
+        if bosque(x, z) > 0.6 and random.random() < 0.7: continue
+    else:
+        x, z = random.uniform(X0, X1), random.uniform(Z0, Z1)
+        if r_eden(x, z) > 0.95 or no_jardim(x, z) or random.random() < 0.3: continue
+    if dist_rio(x, z)[0] < 0.8 or not livre(x, z, 0.25): continue
+    poe('flores\\flores.glb', random.choice(FLORES), x, z, random.uniform(0, 6.28), random.uniform(0.8, 1.3), afunda=0.02, planta=True); n_fl += 1
 
 # ---------------- os lugares ----------------
 empty_ref('JOGO_inicio', INICIO[0], INICIO[1], r=math.pi / 2, tam=2.0)
-FONTE = next(p for p in amostra(RIO) if math.hypot(p.x, p.y * 1.08) < RAIO - 5)      # (onde o rio entra no jardim: a fonte mesmo fica nas colinas, fora de onde se anda)
+FONTE = next(p for p in amostra(RIO) if r_eden(p.x, p.y) < 0.9)      # onde o rio sai das colinas (a fonte mesmo fica nelas, fora de onde se anda)
 empty_ref('JOGO_fonte', FONTE.x, FONTE.y, tam=2.0)
+ENTRA = min(amostra(RIO), key=lambda p: abs(math.hypot(p.x - GX_, p.y - GZ_) - RJ))      # onde o rio entra no jardim
+empty_ref('JOGO_rio_entra', ENTRA.x, ENTRA.y, tam=2.0)
 empty_ref('JOGO_divisao', FORK[0], FORK[1], tam=2.0)
 for nome, pts in BRACOS.items():
-    A = [p for p in amostra(pts) if math.hypot(p.x, p.y * 1.08) < RAIO - 5]; p = A[int(len(A) * 0.75)]      # (dentro de onde se anda)
+    A = [p for p in amostra(pts) if r_eden(p.x, p.y) < 0.9]; p = A[int(len(A) * 0.6)]      # (dentro de onde se anda)
     empty_ref('JOGO_' + nome, p.x, p.y, tam=1.5)
-empty_ref('JOGO_leste', RAIO - 2, 4.0, r=math.pi / 2, tam=2.0)
+empty_ref('JOGO_leste', GX_ + RJ + 1.5, GZ_, r=math.pi / 2, tam=2.0)       # a entrada do jardim, a leste
 
-fixos = {'area': [X0 + 4, X1 - 4, Z0 + 4, Z1 - 4], 'raio': RAIO, 'clareira': list(CLAREIRA),
+fixos = {'area': [X0 + 4, X1 - 4, Z0 + 4, Z1 - 4], 'eden': list(EDEN), 'jardim': list(JARDIM), 'clareira': list(CLAREIRA),
          'rios': {n: [[round(p.x, 2), round(p.y, 2)] for p in A[::2]] for n, A, w in CURSOS}, 'meias': {n: w for n, A, w in CURSOS}}
 t = bpy.data.texts.new('eden_fixos'); t.write(json.dumps(fixos))
 bt = bpy.data.texts.new('EXPORTAR_PARA_O_JOGO')
@@ -358,8 +434,8 @@ bt.write("# exporta o que está na cena para o jogo e salva o .blend\nRODAR_EXPO
 sol = bpy.data.lights.new('Sol', 'SUN'); sol.energy = 3.5; so = bpy.data.objects.new('Sol', sol); sc.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, math.radians(-30))
 w = bpy.data.worlds.new('Ceu'); sc.world = w; w.use_nodes = True
 bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs['Color'].default_value = (0.82, 0.88, 0.9, 1); bg.inputs['Strength'].default_value = 0.9
-cam = bpy.data.cameras.new('Cam'); cam.lens = 24; co = bpy.data.objects.new('Cam', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 900
+cam = bpy.data.cameras.new('Cam'); cam.lens = 24; co = bpy.data.objects.new('Cam', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 1200
 
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=BLEND)
-print('FIM', len([o for o in bpy.data.objects if 'no' in o]), 'objetos', len([o for o in bpy.data.objects if 'planta' in o]), 'flores', n_arv, 'arvores/arbustos', len(FLORES), 'tipos de flor')
+print('FIM', len([o for o in bpy.data.objects if 'no' in o]), 'objetos', n_fl, 'flores', n_orla, 'na orla', n_arv, 'no jardim', n_eden, 'no Eden', 'vaos', [(round(a), w) for a, w in VAOS], 'grade', NX, 'x', NZ)
