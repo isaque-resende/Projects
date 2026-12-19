@@ -5,7 +5,7 @@ import { scene, rnd, LAY, E } from './estado.js';
 import { gAni } from './modelos.js';
 import { ator, anda, chao } from './gente.js';
 import { terreno, distRio, AGUA } from './cenario.js';
-import { margem, lugar, saiDaFrente, CORPO } from './animais.js';
+import { margem, lugar, saiDaFrente, CORPO, porte } from './animais.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const [LX, LZ, LR] = LAY.lago, FAUNA = { araras: [], borboletas: [], peixes: [], companhia: [] };
@@ -13,7 +13,7 @@ const [LX, LZ, LR] = LAY.lago, FAUNA = { araras: [], borboletas: [], peixes: [],
 // ---------- araras: voltas largas em torno de onde Adão está, acima das copas ----------
 const CEU = V3(LAY.clareira[0], 0, LAY.clareira[1]);
 for (let i = 0; i < 5; i++) {
-  const st = ator(gAni.arara, 0.217, CEU.x, CEU.z, 0, 'Voar'), par = i < 2 ? 0 : i < 4 ? 1 : 2;
+  const st = ator(gAni.arara, 0.35, CEU.x, CEU.z, 0, 'Voar'), par = i < 2 ? 0 : i < 4 ? 1 : 2;
   st.o.rotation.order = 'YXZ';
   FAUNA.araras.push({ st, r: 11 + par * 4.5, h: 6.6 + par * 1.3 + (i % 2) * 0.5, f: par * 2.2 + (i % 2) * 0.16, v: (par === 1 ? -1 : 1) * 5.2, troca: rnd() * 4, fora: (i % 2) * 1.4 });
 }
@@ -42,10 +42,10 @@ function salta(P) {
   }
 }
 // ---------- companhia: mais dois flamingos na água e outra zebra ----------
-for (let i = 0; i < 2; i++) { const p = margem(1.0), st = ator(gAni.flamingo, 1.25 + i * 0.16, p.x, p.z, rnd() * 6.28, 'Comer'); st.alt = 0.78 / 0.72; FAUNA.companhia.push({ st, alvo: null, espera: 4 + rnd() * 8, agua: true, raio: 0.3, vel: 0.6 }); }
+for (let i = 0; i < 2; i++) { const p = margem(1.0), st = ator(gAni.flamingo, (1.25 + i * 0.16) * porte('flamingo'), p.x, p.z, rnd() * 6.28, 'Comer'); st.alt = 0.78 * porte('flamingo') / 0.72; FAUNA.companhia.push({ st, alvo: null, espera: 4 + rnd() * 8, agua: true, raio: 0.3, vel: 0.6 }); }
 // (e os que pastam pela terra do Éden, fora do jardim)
 for (const [m, alto, nat, x, z, f] of [['zebra', 1.4, 1.1, 68, 19, 1.2], ['girafa', 3.9, 1.3, 14, -38, 2.2], ['girafa', 3.2, 1.3, 20, -42, 1.8], ['zebra', 1.5, 1.1, 16, 34, 1.2], ['zebra', 1.4, 1.1, 22, 37, 1.2], ['elefante', 2.7, 1.0, -6, 2, 2.2], ['elefante', 1.5, 0.8, -3, 6, 1.4], ['leao', 1.2, 0.95, 98, -24, 1.2]]) {
-  const p = lugar(x, z, 8, f), st = ator(gAni[m], alto, p.x, p.z, rnd() * 6.28, 'Comer'); st.alt = nat / 0.72; FAUNA.companhia.push({ st, casa: p, f, raio: (CORPO[m] || 0.45) * Math.min(1, alto / 2), alvo: null, espera: rnd() * 8, vel: nat * 0.8 });
+  const G = porte(m), p = lugar(x, z, 9, f * 1.5), st = ator(gAni[m], alto * G, p.x, p.z, rnd() * 6.28, 'Comer'); st.alt = nat * G / 0.72; FAUNA.companhia.push({ st, casa: p, f, raio: (CORPO[m] || 0.45) * G * Math.min(1, alto / 2), alvo: null, espera: rnd() * 8, vel: nat * 0.8 * Math.sqrt(G) });
 }
 
 const m4 = new THREE.Matrix4(); let rel = 0;
