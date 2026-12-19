@@ -63,7 +63,7 @@ def colisao_novas():
     # objeto novo (ou cópia com Shift+D) ganha o círculo padrão; apagado depois, não volta
     n = 0
     for o in bpy.data.objects:
-        if 'no' not in o: continue      # (as flores não esbarram)
+        if 'no' not in o or o['no'].startswith(('Esteva', 'Tomilho', 'Lentisco1', 'Rocha')): continue      # (flores e arbustos não esbarram)
         if o.parent is not None or o.get('col_feita') == o.name or o.get('f'): continue
         nome = o.get('no', o.get('planta', ''))
         k = o.scale.x / o.get('k0', 1.0)

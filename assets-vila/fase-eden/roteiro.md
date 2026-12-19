@@ -25,11 +25,16 @@ de capuz; no Éden ele não aparece, e as palavras dele são só as de Lc 24.25-
 
 O Éden é a terra; o jardim fica dentro dela, "da banda do Oriente" (Gn 2.8). No mapa:
 
-- **a terra do Éden:** prados e colinas baixas, com árvores esparsas e flores; os animais pastam pelos campos;
-- **o jardim:** na parte leste, fechado por uma orla viva de árvores e moitas, com a entrada a leste (por onde se sairá:
-  Gn 3.24, "ao oriente do jardim"); dentro, as árvores de fruto e, no meio, as duas árvores (Gn 2.9);
+- **a terra do Éden:** bosques e colinas arborizadas, com flores na beira do caminho; parte dos animais vive ali;
+- **o jardim:** na parte leste, fechado por uma orla dupla de árvores, com a entrada a leste (por onde se sairá: Gn 3.24,
+  "ao oriente do jardim"). É uma mata densa em camadas: copas altas, árvores de fruto (Gn 2.9), tamareiras junto ao rio,
+  arbustos floridos, flores em massa e capim. Trilhas sinuosas levam da entrada às duas árvores, com voltas ao norte, ao
+  sul e além do rio. Nada ali parece feito por mãos (sem parreiras em postes, muros ou canteiros retos);
 - **o rio:** nasce nas colinas do Éden, a noroeste, corre para o jardim, atravessa-o regando e, ao sair, ao sul, divide-se
   em quatro braços que seguem pela terra do Éden (Gn 2.10-14).
+
+A câmera daqui é baixa e anda atrás de Adão, por dentro das trilhas (de cima, o jardim virava um gramado); afastando o
+zoom, ela sobe. A vegetação é plantada em grupos que só são desenhados quando estão perto, para o celular.
 
 Adão começa dentro do jardim (Gn 2.15) e pode sair para a terra do Éden e voltar.
 

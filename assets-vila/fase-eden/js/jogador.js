@@ -2,15 +2,14 @@
 // Adão anda envolto em luz: antes da queda, uma veste de luz o cobria (tradição: Ellen G. White, Patriarcas e Profetas,
 // cap. 2, p. 45; o texto diz só que "estavam nus, e não se envergonhavam", Gn 2.25). O corpo vira uma silhueta clara e
 // luminosa, e uma luz quente o acompanha e clareia o chão em volta.
-// A câmera é a das outras fases: de quina, de cima (~30°), lente fechada, seguindo o jogador; aqui ela fica a leste e
-// olha para oeste, para o meio do jardim. Por enquanto há a câmera livre (camlivre.js).
+// A câmera daqui é baixa e fica atrás dele, por dentro das trilhas: de cima, o jardim virava um gramado. Ela gira devagar
+// para onde ele anda (andando para a câmera, não gira); afastando o zoom, ela sobe. Há ainda a câmera livre (camlivre.js).
 import * as THREE from 'three';
 import { criaControles } from '../../limpo-motor/controles.js';
 import { criaCamLivre } from '../../limpo-motor/camlivre.js';
 import { V3, LAY, E, renderer, scene } from './estado.js';
 import { gJog } from './modelos.js';
-import { terreno, ARVS, TERRENO, AGUA } from './cenario.js';
-import { malhasAltas } from '../../limpo-motor/cine.js';
+import { terreno, arvoresPerto } from './cenario.js';
 import { criaFolga } from '../../limpo-motor/folga.js';
 import { ator } from './gente.js';
 
@@ -38,8 +37,8 @@ const ajustaLente = () => {
   camera.fov = LENTE.atual; camera.updateProjectionMatrix();
 };
 ajustaLente();
-const DMIN = 10, DMAX = 90;
-const QUINA = V3(1, 0.8165, 0.35).normalize();       // a leste e acima (30°): olha o meio do jardim (oeste)
+const DMIN = 5, DMAX = 45;
+const GIRO = { yaw: Math.PI / 2, ax: ix, az: iz };       // de que lado dele a câmera está (começa a leste: olha para o meio do jardim)
 const CAM = { pos: V3(), olho: V3(), braco: 1, off: V3(), offO: V3(), perto: 0 };
 const suave = (k, dt) => 1 - Math.exp(-k * dt);
 // braço: se o chão fica entre o jogador e a câmera, ela chega mais perto em vez de subir
@@ -56,11 +55,14 @@ function braco(pj, alvo, dt) {
 }
 const livre = criaCamLivre(E, () => [DMIN, DMAX]);
 function camAlvo(pj, dt) {
-  const dir = livre.aplica(QUINA.clone());
+  const mx = pj.x - GIRO.ax, mz = pj.z - GIRO.az, m = Math.hypot(mx, mz); GIRO.ax = pj.x; GIRO.az = pj.z;
+  if (m > 1e-3 && m < 1 && !livre.aperto.esq && !livre.aperto.dir) GIRO.yaw += Math.sin(Math.atan2(-mx, -mz) - GIRO.yaw) * Math.min(1, dt * 1.15);      // seno: de frente para a câmera, ela não gira
+  const el = THREE.MathUtils.degToRad(14 + 26 * Math.min(1, Math.max(0, (E.dist - 9) / 30)));
+  const dir = livre.aplica(V3(Math.sin(GIRO.yaw) * Math.cos(el), Math.sin(el), Math.cos(GIRO.yaw) * Math.cos(el)));
   const alvo = braco(pj, pj.clone().addScaledVector(dir, E.dist), dt);
-  return [alvo, pj.clone().add(V3(0, 1.1, 0))];
+  return [alvo, pj.clone().add(V3(0, 1.05, 0))];
 }
-const FOLGA = criaFolga(malhasAltas(scene, [TERRENO, AGUA])); if (globalThis.MODO_TESTE) globalThis.__FOLGA = FOLGA;
+const FOLGA = criaFolga(arvoresPerto); if (globalThis.MODO_TESTE) globalThis.__FOLGA = FOLGA;
 function camPasso(dt, pj, primeira = false) {
   livre.passo(dt);
   const [alvo, olho] = camAlvo(pj, primeira ? 1 : dt);

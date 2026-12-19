@@ -3,7 +3,7 @@
 // mulher, da queda, do "Onde estás?" e da saída para o leste vêm depois (roteiro.md).
 import * as THREE from 'three';
 import { E, LAY, fala, bate, fundo, scene, sun, renderer, CIRC, CAIXAS, botao, textoBotao } from './estado.js';
-import { terreno, AGUA, SOL_DIR, FRUTOS } from './cenario.js';
+import { terreno, AGUA, SOL_DIR, FRUTOS, canteirosPasso } from './cenario.js';
 import { MIX } from './gente.js';
 import { ajustaLente, jog, camera, ctl, tecla, JOY, toqueTela, fw, rt, mv, naArea, alturaEm, camPasso, CAM } from './jogador.js';
 import { criaMarcador } from '../../limpo-motor/marcador.js';
@@ -80,7 +80,7 @@ const laco = (forca) => {
   E.dentro = dentro;
 
   // os animais, a água e os frutos da árvore da vida (um brilho que respira)
-  animaisPasso(dt, pj); cenasPasso(dt);
+  animaisPasso(dt, pj, jog.o.rotation.y); cenasPasso(dt);
   if (AGUA) AGUA.material.emissiveIntensity = 0.3 + 0.08 * Math.sin(t * 1.3);
   if (FRUTOS[0]) FRUTOS[0].material.emissiveIntensity = 0.45 + 0.15 * Math.sin(t * 1.7);
 
@@ -96,6 +96,7 @@ const laco = (forca) => {
   camPasso(dt, pj, primeira || CINE.C.corteVolta); primeira = false; CINE.C.corteVolta = false;
   sun.position.copy(pj).addScaledVector(SOL_DIR, 40); sun.target.position.copy(pj);
   if (CINE.passo(dt)) { const a = CINE.C.alvo; sun.position.copy(a).addScaledVector(SOL_DIR, 40); sun.target.position.copy(a); }
+  canteirosPasso(camera.position, pj, CENA.fase === 'setimo' && CINE.C.i < 3);      // (nos planos de longe, a mata inteira)
   marca.passo(pj, t, CAM.pos.distanceTo(pj), !E.fora && !E.cine);
   renderer.render(scene, camera);
 };
