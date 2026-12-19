@@ -68,7 +68,7 @@ const verde = (c) => { const k = 1.12 + rnd() * 0.3, q = rnd() * 0.16; return c.
   for (const lista of Object.values(g)) {
     const o = lista[0], raiz = KIT[o.glb]?.[o.no]; if (!raiz) continue;
     const baixa = /^(Esteva|Tomilho|Lentisco1|Rocha)/.test(o.no);
-    planta(raiz, lista, baixa ? { lado: 24, alcance: 36, tinta: o.no.startsWith('Rocha') ? null : verde } : { lado: 30, alcance: 72, sombra: true, alta: true, tinta: verde });
+    planta(raiz, lista, baixa ? { lado: 24, alcance: 54, tinta: o.no.startsWith('Rocha') ? null : verde } : { lado: 30, alcance: 80, sombra: true, alta: true, tinta: verde });
   }
 }
 poePertos(scene, LAY.objetos.filter(das2), KIT, (o, n) => { ARVS.push(n); DUAS[Math.hypot(o.p[0] - vx, o.p[2] - vz) < 0.5 ? 'vida' : 'ciencia'] = n; });
@@ -79,7 +79,8 @@ const arvoresPerto = () => PERTO;
 let vez = 0;
 function canteirosPasso(cam, pj, tudo = false) {
   if (vez++ % 8 && !tudo) return;
-  for (const k of CANTEIROS) k.inst.visible = tudo || Math.hypot(k.c.x - cam.x, k.c.z - cam.z) - k.r < k.alcance;
+  const mais = Math.max(0, cam.distanceTo(pj) - 21);      // (com o zoom afastado, vê-se mais longe)
+  for (const k of CANTEIROS) k.inst.visible = tudo || Math.hypot(k.c.x - cam.x, k.c.z - cam.z) - k.r < k.alcance + mais;
   PERTO = [...ARVS.flatMap((n) => { const l = []; n.traverse((m) => { if (m.isMesh) l.push(m); }); return l; }),
     ...CANTEIROS.filter((k) => k.alta && Math.hypot(k.c.x - pj.x, k.c.z - pj.z) - k.r < 14).map((k) => k.inst)];
 }
@@ -114,7 +115,7 @@ frutos(DUAS.ciencia, 0xc8502c, 0.12, 55);
 // ---------- flores, em massas ----------
 for (const raiz of gFlores.scene.children) {
   const lista = LAY.plantas.filter((e) => e[0] === raiz.name).map(([, x, y, z, r, k]) => ({ p: [x, y, z], r, k })); if (!lista.length) continue;
-  raiz.position.set(0, 0, 0); planta(raiz, lista, { lado: 22, alcance: 34 });
+  raiz.position.set(0, 0, 0); planta(raiz, lista, { lado: 22, alcance: 52 });
 }
 
 // ---------- capim: tufos no chão todo, menos nas trilhas e na água (a textura é do usuário, tingida de verde) ----------
@@ -128,15 +129,15 @@ function distTrilha(x, z) {
 const GR = new Map(); for (const c of CURSOS) for (const [x, z] of c.pts) { const k = Math.floor(x / 5) + ',' + Math.floor(z / 5); if (!GR.has(k)) GR.set(k, []); GR.get(k).push([x, z, c.w]); }
 const naAgua = (x, z) => { const i = Math.floor(x / 5), k = Math.floor(z / 5); for (let a = i - 1; a <= i + 1; a++) for (let b = k - 1; b <= k + 1; b++) for (const [rx, rz, w] of GR.get(a + ',' + b) || []) if (Math.hypot(rx - x, rz - z) < w + 0.35) return true; return false; };
 {
-  const a = new THREE.PlaneGeometry(0.85, 0.62); a.translate(0, 0.28, 0); const b = a.clone(); b.rotateY(Math.PI / 2);
-  const geo = mergeGeometries([a, b]), n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  const a = new THREE.PlaneGeometry(0.85, 0.62); a.translate(0, 0.28, 0); a.rotateX(0.42);      // três folhas abertas para fora: de cima, duas cruzadas viravam um x
+  const geo = mergeGeometries([0, 1, 2].map((i) => a.clone().rotateY(i * 2.0944))), n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
   const t = new THREE.TextureLoader().load('../discipulo/tex/capim_tufo.webp'); t.colorSpace = THREE.SRGBColorSpace;
   const raiz = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 1 })); raiz.name = 'Capim';
   const [jx, jz, jr] = LAY.jardim, [ex, ez, erx, erz] = LAY.eden, L = [];
-  const tenta = (x, z) => { const d = distTrilha(x, z); if (d < 1.0 || (d < 1.6 && rnd() < 0.5) || naAgua(x, z)) return; L.push({ p: [x, terreno(x, z) - 0.04, z], r: rnd() * Math.PI, k: 0.75 + rnd() * 0.75 }); };
+  const tenta = (x, z) => { const d = distTrilha(x, z); if (d < 1.0 || (d < 1.6 && rnd() < 0.5) || naAgua(x, z)) return; L.push({ p: [x, terreno(x, z) - 0.04, z], r: rnd() * Math.PI, k: 0.85 + rnd() * 0.85 }); };
   for (let i = 0; i < 6200; i++) { const g = rnd() * 6.2832, r = Math.sqrt(rnd()) * (jr + 4); tenta(jx + Math.cos(g) * r, jz + Math.sin(g) * r); }
   for (let i = 0; i < 6000; i++) { const g = rnd() * 6.2832, r = Math.sqrt(rnd()); const x = ex + Math.cos(g) * r * erx, z = ez + Math.sin(g) * r * erz; if (Math.hypot(x - jx, z - jz) > jr + 4) tenta(x, z); }
-  planta(raiz, L, { lado: 16, alcance: 30, tinta: (c) => { const v = 0.75 + rnd() * 0.35; return c.setRGB(v * 0.62, v * 0.98, v * 0.36); } });
+  planta(raiz, L, { lado: 16, alcance: 44, tinta: (c) => { const v = 0.75 + rnd() * 0.35; return c.setRGB(v * 0.62, v * 0.98, v * 0.36); } });
 }
 
 // ---------- o sol da manhã: do leste, alto o bastante para o jardim inteiro ter luz ----------

@@ -88,9 +88,10 @@ const CORPO = { elefante: 1.9, girafa: 1.5, boi: 0.9, cavalo: 0.9, zebra: 0.9, l
 function saiDaFrente(st, raio, pj, cam, dt) {
   if (E.cine || !cam) return false;
   const o = st.o.position, dx = cam.x - pj.x, dz = cam.z - pj.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+  // (a câmera olha de cima: só tapa Adão quem está a poucos passos dele, conforme o tamanho)
   const t = (o.x - pj.x) * ux + (o.z - pj.z) * uz, q = (o.x - pj.x) * -uz + (o.z - pj.z) * ux, meia = raio + 0.35;
-  if (t < 0.3 || t > L + raio || Math.abs(q) > meia) return false;
-  const s = q < 0 ? -1 : 1; anda(st, new THREE.Vector3(o.x - uz * s * 2, 0, o.z + ux * s * 2), dt, t > L - raio ? 5 : 2.6); return true;
+  if (t < 0.3 || t > raio * 3.2 + 0.6 || Math.abs(q) > meia) return false;
+  const s = q < 0 ? -1 : 1; anda(st, new THREE.Vector3(o.x - uz * s * 2, 0, o.z + ux * s * 2), dt, 1.6); return true;
 }
 function animaisPasso(dt, pj, rumo = 0, cam = null) {
   for (const A of ANIMAIS) {
@@ -105,7 +106,9 @@ function animaisPasso(dt, pj, rumo = 0, cam = null) {
     if (!A.fica && !A.nomeado && d < 8 && !E.cine) {
       // para ao lado e um pouco à frente dele, do lado em que já está (por trás, tapava Adão da câmera)
       let l = Math.atan2(o.position.x - pj.x, o.position.z - pj.z) - rumo; l = Math.atan2(Math.sin(l), Math.cos(l));
-      const g = rumo + (l < 0 ? -1 : 1) * 1.05, alvo = new THREE.Vector3(pj.x + Math.sin(g) * A.longe, 0, pj.z + Math.cos(g) * A.longe);
+      // (mas não do lado da câmera, onde ele taparia Adão)
+      const lc = (s) => cam ? (Math.sin(rumo + s * 1.05) * (cam.x - pj.x) + Math.cos(rumo + s * 1.05) * (cam.z - pj.z)) / (Math.hypot(cam.x - pj.x, cam.z - pj.z) || 1) : 0;
+      const s0 = l < 0 ? -1 : 1, s1 = lc(s0) > 0.45 && lc(-s0) < lc(s0) - 0.3 ? -s0 : s0, g = rumo + s1 * 1.05, alvo = new THREE.Vector3(pj.x + Math.sin(g) * A.longe, 0, pj.z + Math.cos(g) * A.longe);
       if (Math.hypot(alvo.x - o.position.x, alvo.z - o.position.z) > 0.35 && d > A.longe * 0.6 && !(A.preso > 0.8)) {
         const x = o.position.x, z = o.position.z; anda(A.st, alvo, dt, A.vel * 1.5); desvia(o);
         // barrado por um tronco: para onde está, em vez de andar no lugar (e tenta de novo quando Adão se afasta)
