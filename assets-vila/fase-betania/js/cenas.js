@@ -14,7 +14,7 @@ import { abreVao } from '../../limpo-motor/vao.js';
 import { scene, hemi, sun, fade, fala, DIAL, E, dialogo, renderer, ator, corpo, anda } from './estado.js';
 import { CASAS, chaoTerra } from './casas.js';
 import { cleopas, marta, lazaro } from './personagens.js';
-import { nAldeao, nMoco, nLazaro, nMarta, nLenco } from './modelos.js';
+import { nAldeao, nMoco, nLazFaixas, nMarta, nLenco } from './modelos.js';
 import { jog, foco, camera } from './jogador.js';
 import { CASAI, CEU0 } from './interiores.js';
 import { TUM, pedraPasso } from './tumulo.js';
@@ -273,11 +273,10 @@ const pedraMundo = () => TUM.pedra.getWorldPosition(V3());
 const FL = {
   marta: ator(nMarta, 1.62, 0, 0, 0, 'Parado'), maria: ator(nLenco, 1.6, 0, 0, 0, 'Parado'),
   h1: corpo(ator(nAldeao, 1.7, 0, 0, 0, 'Parado')), h2: corpo(ator(nMoco, 1.66, 0, 0, 0, 'Parado')),
-  laz: corpo(ator(nLazaro, 1.72, 0, 0, 0, 'Parado')),
+  laz: corpo(ator(nLazFaixas, 1.72, 0, 0, 0, 'Parado')),
 };
 for (const st of Object.values(FL)) st.o.visible = false;
-{ const linho = new THREE.MeshStandardMaterial({ color: 0xe8dcc2, roughness: 1, flatShading: true });
-  FL.laz.o.traverse((m) => { if (m.isMesh) { m.material = linho; m.renderOrder = 3; } }); }       // as faixas de linho (Jo 11.44)
+FL.laz.o.traverse((m) => { if (m.isMesh) m.renderOrder = 3; });       // (desenhado depois do escuro da gruta)
 const FALAS_LAZ1 = [
   'Você veio até aqui também. Eu venho toda manhã, desde sexta.',
   'Quatro dias eu fiquei ali dentro (Jo 11.39). Quando ele chegou, mandou: “Tirai a pedra.” Marta ainda disse: “Senhor, já cheira mal.”',
@@ -347,7 +346,7 @@ function cenaLazaro() {
     { alvo: S, dist: 8.5, el: 6, yaw: FDEG, corte: true, fixo: true, k: 3, ate: () => CENA.sub === 'rola' },
     { alvo: () => S().addScaledVector(ROLA, -0.7), dist: 7.4, el: 11, yaw: yawLado, fixo: true, k: 1.4, kd: 1.2, ate: () => CENA.sub === 'chama' },
     { alvo: () => BOCA.clone().addScaledVector(F, 0.4).setY(BOCA.y + 1.2), dist: 7.5, el: 4, yaw: FDEG, fixo: true, zoom: 0.7, k: 1.6, kd: 0.5, ate: () => CENA.sub === 'desatai' },
-    { alvo: () => cab(FL.laz, -0.4)().lerp(cab(FL.marta, -0.4)(), 0.35), dist: 6.5, el: 9, yaw: FDEG + 28, fixo: true, k: 1.4, kd: 1, ate: () => CENA.sub === 'fala2' },
+    { alvo: () => cab(FL.laz, -0.4)().lerp(cab(FL.marta, -0.4)(), 0.35), dist: 5.0, el: 8, yaw: FDEG + 20, fixo: true, k: 1.4, kd: 1, ate: () => CENA.sub === 'fala2' },
     planoConversa(() => CENA.sub !== 'fala2', { corte: true }),
   ], () => {}, { aoPular: () => { DIAL.style.display = 'none'; E.fora = false; AGENDA = []; if (LEMB.on) { LEMB.desliga(); desfazLembranca(); } fimLazaro(); } });
 }
