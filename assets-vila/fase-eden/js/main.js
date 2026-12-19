@@ -1,6 +1,6 @@
 // Éden: liga os controles às ações e roda o laço do jogo. O jogador anda como Adão pelo jardim (Gn 2.8-20): olha o rio
-// e os quatro braços, as duas árvores do meio, e dá nome aos animais. Esta primeira versão termina aí; as cenas da
-// mulher, da queda, do "Onde estás?" e da saída para o leste vêm depois (roteiro.md).
+// e os quatro braços, as duas árvores do meio, e dá nome aos animais. Depois vem a cena da mulher
+// (Gn 2.21-25), que fica com ele no jardim. As cenas da queda, do "Onde estás?" e da saída para o leste vêm depois (roteiro.md).
 import * as THREE from 'three';
 import { E, LAY, fala, bate, fundo, scene, sun, renderer, CIRC, CAIXAS, botao, textoBotao } from './estado.js';
 import { terreno, AGUA, SOL_DIR, FRUTOS, canteirosPasso } from './cenario.js';
@@ -11,6 +11,7 @@ import { criaCaminho } from '../../limpo-motor/caminho.js';
 import { INT } from './interacoes.js';
 import { ANIMAIS, animaisPasso } from './animais.js';
 import { FAUNA, faunaPasso } from './fauna.js';
+import { MULHER, mulherPasso } from './mulher.js';
 import { SERPENTE, CABECA, serpentePasso } from './serpente.js';
 import { CINE, CENA, cenasPasso } from './cenas.js';
 
@@ -71,7 +72,7 @@ const laco = (forca) => {
   if (E.jogNoChao) pj.y += (chao - pj.y) * Math.min(1, dt * 18);
   else { E.jogVy -= 14 * dt; pj.y += E.jogVy * dt; if (pj.y <= chao) { pj.y = chao; E.jogVy = 0; E.jogNoChao = true; } }
   if (!E.jogNoChao) jog.toca(E.jogVy > 0 ? 'Pulo_Ar' : 'Pulo_Queda');
-  else if (!andou) jog.toca('Parado');
+  else if (!andou) jog.toca(CENA.clipe || 'Parado');
 
   // sair do jardim e voltar: a legenda (uma vez cada)
   const dentro = Math.hypot(pj.x - LAY.jardim[0], pj.z - LAY.jardim[1]) < LAY.jardim[2];
@@ -82,7 +83,7 @@ const laco = (forca) => {
   E.dentro = dentro;
 
   // os animais, a água e os frutos da árvore da vida (um brilho que respira)
-  animaisPasso(dt, pj, jog.o.rotation.y, camera.position); faunaPasso(dt, pj, camera.position); serpentePasso(pj); cenasPasso(dt);
+  animaisPasso(dt, pj, jog.o.rotation.y, camera.position); faunaPasso(dt, pj, camera.position); serpentePasso(pj); mulherPasso(dt, pj, camera.position); cenasPasso(dt);
   if (AGUA) AGUA.material.emissiveIntensity = 0.3 + 0.08 * Math.sin(t * 1.3);
   if (FRUTOS[0]) FRUTOS[0].material.emissiveIntensity = 0.45 + 0.15 * Math.sin(t * 1.7);
 
@@ -106,6 +107,5 @@ if (!(globalThis.MODO_TESTE && new URLSearchParams(location.search).has('parado'
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; ajustaLente(); });
 
 // para os testes automáticos: abrir com ?teste (ou pelo teste.html) e usar TESTE no console
-if (globalThis.MODO_TESTE) globalThis.TESTE = { caminho, MIX, E, jog, laco, marca, tecla, bate, alturaEm: (x, z) => terreno(x, z), chaoTerra: terreno, scene, camera, CIRC, CAIXAS, renderer, LAY, acionar, INT, CINE, CENA, ANIMAIS, FAUNA, SERPENTE, CABECA };
-if (globalThis.MODO_TESTE && new URLSearchParams(location.search).has('eva')) { const [{ baixar }, { ator }, { vesteDeLuz }] = await Promise.all([import('../../limpo-motor/base.js'), import('./gente.js'), import('./veste.js')]); const ev = ator(await baixar('../personagens/eva.glb'), 3.35, jog.o.position.x, jog.o.position.z, 0, 'Parado'); vesteDeLuz(ev, true); ev.o.visible = false; globalThis.EVA_TESTE = ev; }
-if (globalThis.MODO_TESTE && new URLSearchParams(location.search).has('eva')) { const [{ baixar }, { ator }, { vesteDeLuz }] = await Promise.all([import('../../limpo-motor/base.js'), import('./gente.js'), import('./veste.js')]); const ev = ator(await baixar('../personagens/eva.glb'), 3.35, jog.o.position.x, jog.o.position.z, 0, 'Parado'); vesteDeLuz(ev, true); ev.o.visible = false; globalThis.EVA_TESTE = ev; }
+if (globalThis.MODO_TESTE) globalThis.TESTE = { caminho, MIX, E, jog, laco, marca, tecla, bate, alturaEm: (x, z) => terreno(x, z), chaoTerra: terreno, scene, camera, CIRC, CAIXAS, renderer, LAY, acionar, INT, CINE, CENA, ANIMAIS, FAUNA, SERPENTE, CABECA, MULHER };
+if (globalThis.MODO_TESTE) globalThis.EVA_TESTE = MULHER;

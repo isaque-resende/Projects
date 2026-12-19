@@ -33,8 +33,7 @@ O Éden é a terra; o jardim fica dentro dela, "da banda do Oriente" (Gn 2.8). N
 - **o rio:** nasce nas colinas do Éden, a noroeste, corre para o jardim, atravessa-o regando e, ao sair, ao sul, divide-se
   em quatro braços que seguem pela terra do Éden (Gn 2.10-14).
 
-A câmera daqui é baixa e anda atrás de Adão, por dentro das trilhas (de cima, o jardim virava um gramado); afastando o
-zoom, ela sobe. A vegetação é plantada em grupos que só são desenhados quando estão perto, para o celular.
+A câmera é alta e de ângulo fixo, do sudeste, como a de uma maquete. A vegetação é plantada em grupos que só são desenhados quando estão perto, para o celular.
 
 Adão começa dentro do jardim (Gn 2.15) e pode sair para a terra do Éden e voltar.
 
@@ -92,7 +91,23 @@ não nomeia com certeza (elefante, girafa, zebra, tucano, flamingo), o jogo diz 
 remanso a oeste das árvores (adaptação), com flamingos e peixes que saltam (Gn 1.20); araras voam em volta e borboletas andam
 pelas flores. A serpente está enrolada no galho baixo da árvore da ciência (Gn 3.1; as asas, tradição, PP 53): só se olha; ela só fala na cena da tentação. Lobo, ovelha, raposa e pomba convivem sem medo (Gn 1.30).
 
-### 3. A mulher (Gn 2.21-25) — próxima versão
+### 3. A mulher (Gn 2.18-25)
+
+Começa sozinha depois do sexto animal que recebe nome (**adaptação**: no texto são todos; os outros ainda se pode nomear depois).
+Para ver direto: `?de=mulher`.
+
+| Plano | Legenda |
+|---|---|
+| Adão entre os animais | Gn 2.20 |
+| Adão dorme na trilha; uma luz cresce sobre ele | Gn 2.21 |
+| a luz, mais adiante; quando baixa, a mulher está ali | Gn 2.22a |
+| ela caminha até ele | Gn 2.22b |
+| Adão fala, só as palavras do texto | Gn 2.23 |
+| os dois lado a lado, voltados para a câmera | Gn 2.24; Gn 2.25 |
+
+De Deus, só a luz e o versículo (a luz é **adaptação**). Depois, ela anda ao lado de Adão no jardim, e se pode olhá-la uma vez:
+Gn 2.18; ishah e ish (**contexto**); "ao seu lado, como igual" (**tradição**, PP 46). O jogo diz "a mulher": o nome Eva só vem em
+Gn 3.20. Ela não tem falas. A luz dos dois tem o contorno de uma regata, sem mangas, até acima do joelho (escolha do autor).
 
 ### 4. A tentação e a queda (Gn 3.1-7) — próxima versão, só cena, sem escolha do jogador
 

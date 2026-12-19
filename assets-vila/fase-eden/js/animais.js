@@ -75,8 +75,9 @@ for (const [i, [nome, modelo, alto, heb, hebr, X = {}]] of LISTA.entries()) {
     return L;
   }, { r: A.longe + 0.7, verbo: 'dar nome', titulo: '', quando: () => !A.nomeado, fim: () => {
     primeira = false; A.nomeado = true; E.nomeados++; A.espera = 2; A.alvo = null;
+    if (E.aoNomear) E.aoNomear(E.nomeados);      // (a cena da mulher: cenas.js)
     if (E.nomeados === LISTA.length) setTimeout(() => {
-      fala('“E Adão pôs os nomes a todo o gado, e às aves dos céus, e a todo animal do campo; mas para o homem não se achava adjutora que estivesse como diante dele.” (Gn 2.20)');
+      fala('“E Adão pôs os nomes a todo o gado, e às aves dos céus, e a todo animal do campo…” (Gn 2.20)');
       setTimeout(() => fala(''), 11000);
     }, 600);
   } });

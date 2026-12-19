@@ -52,7 +52,7 @@ const m4 = new THREE.Matrix4(); let rel = 0;
 function faunaPasso(dt, pj, cam) {
   rel += dt;
   CEU.lerp(pj, Math.min(1, dt * 0.25));
-  for (const A of FAUNA.araras) {
+  for (const A of FAUNA.araras) { if (cam) A.st.o.visible = A.st.o.position.distanceTo(cam) > (E.cine ? 19 : 10);      // (nenhuma passa rente à lente)
     const o = A.st.o, w = A.v / A.r; A.f += w * dt;
     const r = A.r + A.fora, x = CEU.x + Math.cos(A.f) * r, z = CEU.z + Math.sin(A.f) * r * 0.8, y = Math.max(terreno(CEU.x, CEU.z), terreno(x, z)) + A.h + Math.sin(rel * 0.7 + A.f) * 0.5;
     const s = Math.sign(w); o.position.set(x, o.position.y + (y - o.position.y) * Math.min(1, dt * 1.5), z);
