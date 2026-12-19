@@ -36,9 +36,10 @@ function setimo() {
     { alvo: () => EDEN, dist: 150, el: 24, yaw: 215, corte: true, fixo: true, k: 1, kd: 1, dur: 6.0, aoEntrar: () => fala('“Assim os céus, e a terra, e todo o seu exército foram acabados.” (Gn 2.1)') },
     { alvo: () => EDEN.clone().lerp(CLAREIRA, 0.6), dist: 105, el: 19, yaw: 236, fixo: true, k: 0.5, kd: 0.4, dur: 8.0, aoEntrar: () => fala('“E, havendo Deus acabado no dia sétimo a sua obra, que tinha feito, descansou no sétimo dia de toda a sua obra, que tinha feito.” (Gn 2.2)') },
     { alvo: () => CLAREIRA, dist: 58, el: 17, yaw: 262, fixo: true, k: 0.5, kd: 0.4, dur: 7.5, aoEntrar: () => fala('“E abençoou Deus o dia sétimo e o santificou; porque nele descansou de toda a sua obra, que Deus criara e fizera.” (Gn 2.3)') },
-    { alvo: cab(jog, -0.3), dist: 8.5, el: 12, yaw: -70, corte: true, k: 2, kd: 1, titulo: 'O jardim no Éden', dur: 6.5,
+    // (do sudeste e do alto, como a câmera do jogo: é o lado em que o mapa não deixa nada tapar as trilhas)
+    { alvo: cab(jog, -0.3), dist: 14, el: 30, yaw: 62, corte: true, k: 2, kd: 1, titulo: 'O jardim no Éden', dur: 6.5,
       aoEntrar: () => fala('“E plantou o SENHOR Deus um jardim no Éden, da banda do Oriente; e pôs ali o homem que tinha formado.” (Gn 2.8)') },
-    { alvo: cab(jog, -0.3), dist: 5.5, el: 9, yaw: -40, k: 1.2, kd: 0.8, dur: 7.5,
+    { alvo: cab(jog, -0.3), dist: 9, el: 31, yaw: 40, k: 1.2, kd: 0.8, dur: 7.5,
       aoEntrar: () => fala('Tradição: a luz em volta de Adão vem de Ellen G. White (Patriarcas e Profetas, cap. 2, p. 45): antes da queda, uma veste de luz os cobria. O texto diz que estavam nus e não se envergonhavam (Gn 2.25).') },
   ], () => fimAbertura(), { aoPular: () => fimAbertura() });
 }

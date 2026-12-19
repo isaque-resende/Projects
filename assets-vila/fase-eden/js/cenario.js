@@ -86,32 +86,12 @@ function canteirosPasso(cam, pj, tudo = false) {
 }
 
 // ---------- os frutos das duas árvores do meio ----------
-// O texto não diz que fruto era (nem maçã, nem figo): o jogo põe frutos redondos e sem espécie. Os da árvore da vida,
-// dourados e com um brilho suave; os da árvore da ciência, de um vermelho-âmbar, "agradável aos olhos" (Gn 3.6).
+// O texto não diz que fruto era (nem maçã, nem figo): são frutos sem espécie, do modelo de cada árvore. Os da árvore da vida,
+// dourados e com um brilho suave (FRUTOS[0], que main.js faz respirar); os da ciência, vermelhos, "agradável aos olhos" (Gn 3.6).
 const FRUTOS = [];
-function frutos(arv, cor, brilho, n) {
-  if (!arv) return;
-  arv.updateMatrixWorld(true);
-  const b = new THREE.Box3().setFromObject(arv), c = b.getCenter(new THREE.Vector3()), t = b.getSize(new THREE.Vector3());
-  const copa = []; arv.traverse((m) => { if (m.isMesh) copa.push(m); });
-  const RC = new THREE.Raycaster(), geo = new THREE.IcosahedronGeometry(0.1, 1);
-  const mat = new THREE.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: brilho, roughness: 0.5, flatShading: true });
-  const inst = new THREE.InstancedMesh(geo, mat, n); let k = 0; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1);
-  const centro = c.clone().setY(b.min.y + t.y * 0.62);
-  for (let i = 0; i < n * 6 && k < n; i++) {
-    const a = rnd() * Math.PI * 2, e = -0.35 + rnd() * 1.0;      // de lado e um pouco de cima: os frutos ficam na casca da copa
-    const d = V3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e));
-    RC.set(centro.clone().addScaledVector(d, Math.max(t.x, t.y, t.z)), d.clone().negate()); RC.far = Math.max(t.x, t.y, t.z) * 2;
-    const h = RC.intersectObjects(copa, false)[0];
-    if (!h || h.point.y < b.min.y + t.y * 0.35) continue;
-    const p = h.point.clone().addScaledVector(d, 0.04); s.setScalar(0.85 + rnd() * 0.3);
-    inst.setMatrixAt(k++, m4.compose(p, q, s));
-  }
-  inst.count = k; inst.castShadow = true; scene.add(inst); FRUTOS.push(inst);
-}
-// (a da vida já vem com os frutos: só ganham o brilho)
-DUAS.vida?.traverse((m) => { if (m.isMesh && /_fruto/.test(m.material.name)) { m.material.emissive.set(0xffc860); m.material.emissiveMap = m.material.map; FRUTOS.push(m); } });
-frutos(DUAS.ciencia, 0xc8502c, 0.12, 55);
+for (const [arv, cor, brilho] of [[DUAS.vida, 0xffc860, 0.5], [DUAS.ciencia, 0xff8070, 0.28]]) arv?.traverse((m) => {
+  if (m.isMesh && /_fruto/.test(m.material.name)) { m.material.emissive.set(cor); m.material.emissiveMap = m.material.map; m.material.emissiveIntensity = brilho; FRUTOS.push(m); }
+});
 
 // ---------- flores, em massas ----------
 for (const raiz of gFlores.scene.children) {

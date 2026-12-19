@@ -17,7 +17,7 @@ const sm = (a, b, x) => { let k = (x - a) / (b - a); k = k < 0 ? 0 : k > 1 ? 1 :
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ---------- layout exportado do Blender (eden_layout.json) ----------
-const LAY = await (await fetch('../fase-eden/eden_layout.json?v=12')).json();
+const LAY = await (await fetch('../fase-eden/eden_layout.json?v=13')).json();
 const DE = new URLSearchParams(location.search).get('de');      // ?de=jardim pula a abertura (testes)
 
 // ---------- estado do jogo ----------

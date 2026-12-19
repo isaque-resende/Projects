@@ -60,7 +60,7 @@ BRACOS = {
 # rio (que se passa a vau); e, fora, o caminho em volta do jardim pela terra do Éden
 # (a volta do norte passa longe, por trás das duas árvores grandes, e atravessa o rio: mais perto, elas tapariam quem anda)
 _T = [[(37, 0), (28, 3), (20, 2), (12, -1), (4, 1)],
-      [(20, 2), (21, -10), (14, -22), (1, -27), (-9, -24), (-17, -19), (-28, -10), (-26, 2)],
+      [(20, 2), (21, -10), (14, -22), (9, -27), (0, -29.5), (-10, -25), (-17, -19), (-28, -10), (-26, 2)],
       [(20, 2), (25, 13), (16, 23), (5, 19), (3, 10), (3, 3)],
       [(4, 1), (-4, 0), (-11, -2), (-17, -4), (-26, 2), (-24, 12), (-13, 12), (-5, 11), (3, 10)],
       [(37, 0), (46, -12), (38, -33), (10, -45), (-28, -47), (-58, -38), (-72, -14), (-66, 14), (-46, 34), (-20, 46),
@@ -254,7 +254,7 @@ def importa(arq):
     return novos
 
 
-KITS = ['eden-arvores\\arvore_vida.glb', 'figueiras\\figueiras.glb', 'romanzeiras\\romanzeiras.glb', 'amendoeiras\\amendoeiras.glb', 'oliveiras\\oliveiras.glb',
+KITS = ['eden-arvores\\arvore_vida.glb', 'eden-arvores\\arvore_ciencia.glb', 'figueiras\\figueiras.glb', 'romanzeiras\\romanzeiras.glb', 'amendoeiras\\amendoeiras.glb', 'oliveiras\\oliveiras.glb',
         'terebintos\\terebintos.glb', 'alfarrobeiras\\alfarrobeiras.glb', 'carvalhos\\carvalhos.glb', 'casa-porta\\tamareiras.glb', 'esteva\\esteva.glb', 'tomilho\\tomilho.glb', 'lentiscos\\lentiscos.glb',
         'pinheiros\\pinheiros.glb', 'casa-porta\\rochas.glb', 'flores\\flores.glb']
 for arq in KITS: importa(arq)
@@ -311,14 +311,14 @@ def altura_kit(arq, no):
 
 
 # ---------------- as duas árvores do meio do jardim ----------------
-# o texto não diz de que espécie eram, nem que fruto davam. A da vida é modelo próprio do usuário (arvore_eden.py), com os
-# frutos nela; a da ciência, por enquanto, um terebinto de outono, com os frutos postos no jogo (cenario.js)
+# o texto não diz de que espécie eram, nem que fruto davam. As duas são modelos próprios do usuário (arvore_eden.py), já com
+# os frutos; a da ciência tem um galho baixo e grosso, sem folhas, para a serpente
 ARVORES = []
 k_vida = 12.3 / altura_kit('eden-arvores\\arvore_vida.glb', 'Arvore_Vida')
-k_cien = 8.5 / altura_kit('terebintos\\terebintos.glb', 'Terebinto4_Anciao_Outono')
+k_cien = 11.6 / altura_kit('eden-arvores\\arvore_ciencia.glb', 'Arvore_Ciencia')
 v = poe('eden-arvores\\arvore_vida.glb', 'Arvore_Vida', VIDA[0], VIDA[1], math.pi / 4, k_vida, afunda=0.12)      # de frente para a câmera
-c = poe('terebintos\\terebintos.glb', 'Terebinto4_Anciao_Outono', CIENCIA[0], CIENCIA[1], 2.4, k_cien, afunda=0.15)
-for o, (x, z), rc in ((v, VIDA, 2.1), (c, CIENCIA, 0.9)):
+c = poe('eden-arvores\\arvore_ciencia.glb', 'Arvore_Ciencia', CIENCIA[0], CIENCIA[1], math.pi / 4, k_cien, afunda=0.12)      # o galho da serpente, à direita
+for o, (x, z), rc in ((v, VIDA, 2.1), (c, CIENCIA, 2.0)):
     if o is not None: circulo('COL_' + o.name, x, z, rc, o); ARVORES.append((x, z, 7.0))
 empty_ref('JOGO_vida', VIDA[0], VIDA[1], tipo='SPHERE', tam=1.0)
 empty_ref('JOGO_ciencia', CIENCIA[0], CIENCIA[1], tipo='SPHERE', tam=1.0)
@@ -382,7 +382,7 @@ for fila, (r0, passo) in enumerate(((RJ + 0.6, 3.6), (RJ + 3.8, 4.4))):
 for i in range(int(2 * math.pi * RJ / 1.6)):
     a = i * 1.6 / RJ; x, z = GX_ + math.cos(a) * (RJ + 1.6), GZ_ + math.sin(a) * (RJ + 1.6)
     if not no_vao(x, z) and dist_rio(x, z)[0] > 1.4: circulo('COL_Orla_%d' % i, x, z, 1.0)
-marca_(VIDA[0], VIDA[1], 2.7); marca_(CIENCIA[0], CIENCIA[1], 1.9)
+marca_(VIDA[0], VIDA[1], 2.7); marca_(CIENCIA[0], CIENCIA[1], 2.6)
 # tamareiras na beira do rio, dentro do jardim
 for x, z in ((38.5, -16.0), (49.0, -8.5), (43.0, -3.5), (52.0, 4.5), (33.0, -3.0), (55.0, 23.0), (70.0, 30.0)):
     if tapa(x, z, 9.0, 4.0): continue
