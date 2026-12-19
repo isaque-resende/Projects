@@ -1,7 +1,7 @@
 // Éden: o jogador (Adão), a câmera e os controles.
 // Adão anda envolto em luz: antes da queda, uma veste de luz o cobria (tradição: Ellen G. White, Patriarcas e Profetas,
-// cap. 2, p. 45; o texto diz só que "estavam nus, e não se envergonhavam", Gn 2.25). A luz cobre o tronco e as pernas e
-// some aos poucos no pescoço, nos punhos e nos tornozelos; uma luz quente o acompanha e clareia o chão em volta.
+// cap. 2, p. 45; o texto diz só que "estavam nus, e não se envergonhavam", Gn 2.25). A luz cobre do colo aos joelhos e
+// some aos poucos no pescoço, nos ombros e nos joelhos (braços e canelas à mostra); uma luz quente o acompanha e clareia o chão em volta.
 // A estatura também é tradição (PP 45, "muito maior" que a de hoje; História da Redenção, p. 21, mais de duas vezes).
 // A câmera tem o ângulo fixo, alta e de quina, como a do diorama de Betfagé: não gira sozinha, não chega perto nem se
 // afasta sozinha, e não desvia de nada. O mapa é que deixa a vista aberta ao longo das trilhas (tapa, em eden_blender.py);
