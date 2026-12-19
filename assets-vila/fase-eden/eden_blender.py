@@ -86,8 +86,11 @@ def amostra(pts, passo=0.5):
     A.append(P[-1]); return A
 
 
+# o remanso: dentro do jardim, a oeste das duas árvores, o rio se alarga (os peixes e os flamingos)
+LAGO = (46.6, 4.0, 3.4, 5.0)      # centro, quanto a meia-largura cresce e em que comprimento
+def meia(p, w): return w + LAGO[2] * math.exp(-((p.x - LAGO[0]) ** 2 + (p.y - LAGO[1]) ** 2) / LAGO[3] ** 2)
 CURSOS = [('rio', amostra(RIO), MEIA_RIO)] + [(n, amostra(p), MEIA_BRACO) for n, p in BRACOS.items()]
-TODOS = [(p, w) for _, A, w in CURSOS for p in A]
+TODOS = [(p, meia(p, w)) for _, A, w in CURSOS for p in A]
 KD = KDTree(len(TODOS))
 for i, (p, w) in enumerate(TODOS): KD.insert(Vector((p.x, p.y, 0)), i)
 KD.balance()
@@ -107,6 +110,10 @@ def dist_rio(x, z):
     for co, i, d in KD.find_n(Vector((x, z, 0)), 4):
         if d - TODOS[i][1] < m: m, w = d - TODOS[i][1], TODOS[i][1]
     return m, w
+
+
+# a partida: de onde a câmera olha Adão pela primeira vez, a vista fica limpa
+def na_partida(x, z, r): return math.hypot(x - min(INICIO[0] + 11.5, max(INICIO[0] - 1, x)), z - INICIO[1]) < r
 
 
 def r_eden(x, z):      # 1 na borda da terra andável do Éden
@@ -220,7 +227,7 @@ for nome, A, w in CURSOS:
         if q.length < 1e-6: continue
         q.normalize(); nx, nz = -q.y, q.x
         y = h_base(p.x, p.y) - FUNDO * 0.55
-        row = [bm.verts.new((p.x + nx * w * s * 1.08, -(p.y + nz * w * s * 1.08), y)) for s in (-1, -0.33, 0.33, 1)]
+        wp = meia(p, w); row = [bm.verts.new((p.x + nx * wp * s * 1.08, -(p.y + nz * wp * s * 1.08), y)) for s in (-1, -0.33, 0.33, 1)]
         if prev:
             for k in range(3): bm.faces.new((prev[k], prev[k + 1], row[k + 1], row[k]))
         prev = row
@@ -370,7 +377,7 @@ n_arv = 0
 for _ in range(14000):
     if n_arv >= 175: break
     a = random.uniform(0, 2 * math.pi); rr = math.sqrt(random.random()) * (RJ - 1.5); x, z = GX_ + math.cos(a) * rr, GZ_ + math.sin(a) * rr
-    if dist_trilha(x, z) < 3.1 or dist_rio(x, z)[0] < 1.5 or meio(x, z) < 11.0 or math.hypot(x - INICIO[0], z - INICIO[1]) < 4.5 or perto_de(x, z, 3.1): continue
+    if dist_trilha(x, z) < 3.1 or dist_rio(x, z)[0] < 1.5 or meio(x, z) < 11.0 or math.hypot(x - INICIO[0], z - INICIO[1]) < 4.5 or na_partida(x, z, 5.0) or perto_de(x, z, 3.1): continue
     alta = dist_trilha(x, z) > 5.5 and random.random() < 0.45
     arq, no, alto = random.choice(COPA if alta else FRUTO)
     arvore(arq, no, alto, x, z); n_arv += 1
@@ -401,7 +408,7 @@ for _ in range(9000):
         a = random.uniform(0, 2 * math.pi); rr = math.sqrt(random.random()) * (RJ + 1); x, z = GX_ + math.cos(a) * rr, GZ_ + math.sin(a) * rr
     else: x, z = random.uniform(X0, X1), random.uniform(Z0, Z1)
     dt = dist_trilha(x, z)
-    if r_eden(x, z) > 0.95 or not (1.9 < dt < 5.5) or dist_rio(x, z)[0] < 0.9 or meio(x, z) < 7.5 or perto_de(x, z, 1.3) or any(math.hypot(x - a, z - b) < 1.7 for a, b in SUB): continue
+    if r_eden(x, z) > 0.95 or na_partida(x, z, 2.6) or not (1.9 < dt < 5.5) or dist_rio(x, z)[0] < 0.9 or meio(x, z) < 7.5 or perto_de(x, z, 1.3) or any(math.hypot(x - a, z - b) < 1.7 for a, b in SUB): continue
     arq, no = random.choice(ARB)
     poe(arq, no, x, z, random.uniform(0, 6.28), random.uniform(0.85, 1.25), afunda=0.06); SUB.append((x, z)); n_arb += 1
 # pedras na beira do rio
@@ -423,7 +430,7 @@ for _ in range(60000):
         a = random.uniform(0, 2 * math.pi); rr = math.sqrt(random.random()) * RJ; x, z = GX_ + math.cos(a) * rr, GZ_ + math.sin(a) * rr
     else: x, z = random.uniform(X0, X1), random.uniform(Z0, Z1)
     dt = dist_trilha(x, z); m = meio(x, z)
-    if r_eden(x, z) > 0.95 or dt < 1.15 or dist_rio(x, z)[0] < 0.5 or m < 3.0: continue
+    if r_eden(x, z) > 0.95 or na_partida(x, z, 1.5) or dt < 1.15 or dist_rio(x, z)[0] < 0.5 or m < 3.0: continue
     if dt > (3.2 if n_fl < 1000 else 5.0) and m > 11 and random.random() < 0.85: continue      # a maior parte à vista de quem passa
     # cada pedaço de chão tem a sua espécie: as flores fazem manchas de cor, e não confete
     v = math.sin(x * 0.31 + 2.0) + math.cos(z * 0.27 - 1.0) + 0.7 * math.sin((x + z) * 0.19)
@@ -444,7 +451,7 @@ empty_ref('JOGO_leste', GX_ + RJ + 1.5, GZ_, r=math.pi / 2, tam=2.0)       # a e
 
 VISTAS = [p for t in TRILHAS[:4] for p in t[1:-1]][::2] + TRILHAS[4][2:-2:3]      # pontos das trilhas, para as fotos de teste
 fixos = {'trilhas': [[[round(p.x, 2), round(p.y, 2)] for p in amostra(t, 1.0)] for t in TRILHAS], 'vistas': [[round(a, 1), round(b, 1)] for a, b in VISTAS], 'area': [X0 + 4, X1 - 4, Z0 + 4, Z1 - 4], 'eden': list(EDEN), 'jardim': list(JARDIM), 'clareira': list(CLAREIRA),
-         'rios': {n: [[round(p.x, 2), round(p.y, 2)] for p in A[::2]] for n, A, w in CURSOS}, 'meias': {n: w for n, A, w in CURSOS}}
+         'rios': {n: [[round(p.x, 2), round(p.y, 2), round(meia(p, w), 2)] for p in A[::2]] for n, A, w in CURSOS}, 'lago': [LAGO[0], LAGO[1], MEIA_RIO + LAGO[2]], 'meias': {n: w for n, A, w in CURSOS}}
 t = bpy.data.texts.new('eden_fixos'); t.write(json.dumps(fixos))
 bt = bpy.data.texts.new('EXPORTAR_PARA_O_JOGO')
 bt.write("# exporta o que está na cena para o jogo e salva o .blend\nRODAR_EXPORTACAO = True\nexec(open(r'" + os.path.join(OUT, 'exportar_eden.py') + "', encoding='utf-8').read())\n")

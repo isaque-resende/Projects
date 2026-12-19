@@ -10,6 +10,7 @@ import { criaMarcador } from '../../limpo-motor/marcador.js';
 import { criaCaminho } from '../../limpo-motor/caminho.js';
 import { INT } from './interacoes.js';
 import { ANIMAIS, animaisPasso } from './animais.js';
+import { FAUNA, faunaPasso } from './fauna.js';
 import { CINE, CENA, cenasPasso } from './cenas.js';
 
 // ---------- o botão de ação ----------
@@ -34,7 +35,7 @@ const relogio = new THREE.Clock();
 let primeira = true;
 const laco = (forca) => {
   const dt = forca || Math.min(relogio.getDelta(), 0.05), t = relogio.elapsedTime;
-  for (const m of MIX) m.update(dt);
+  for (const m of MIX) if (m.getRoot().visible) m.update(dt);      // (os animais longe da vista nem se mexem)
   camera.getWorldDirection(fw); fw.setY(0).normalize(); rt.set(-fw.z, 0, fw.x);
   mv.set(0, 0, 0);
   if (!E.fora && !E.cine) {
@@ -80,7 +81,7 @@ const laco = (forca) => {
   E.dentro = dentro;
 
   // os animais, a água e os frutos da árvore da vida (um brilho que respira)
-  animaisPasso(dt, pj, jog.o.rotation.y); cenasPasso(dt);
+  animaisPasso(dt, pj, jog.o.rotation.y, camera.position); faunaPasso(dt, pj, camera.position); cenasPasso(dt);
   if (AGUA) AGUA.material.emissiveIntensity = 0.3 + 0.08 * Math.sin(t * 1.3);
   if (FRUTOS[0]) FRUTOS[0].material.emissiveIntensity = 0.45 + 0.15 * Math.sin(t * 1.7);
 
@@ -104,4 +105,4 @@ if (!(globalThis.MODO_TESTE && new URLSearchParams(location.search).has('parado'
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; ajustaLente(); });
 
 // para os testes automáticos: abrir com ?teste (ou pelo teste.html) e usar TESTE no console
-if (globalThis.MODO_TESTE) globalThis.TESTE = { caminho, MIX, E, jog, laco, marca, tecla, bate, alturaEm: (x, z) => terreno(x, z), chaoTerra: terreno, scene, camera, CIRC, CAIXAS, renderer, LAY, acionar, INT, CINE, CENA, ANIMAIS };
+if (globalThis.MODO_TESTE) globalThis.TESTE = { caminho, MIX, E, jog, laco, marca, tecla, bate, alturaEm: (x, z) => terreno(x, z), chaoTerra: terreno, scene, camera, CIRC, CAIXAS, renderer, LAY, acionar, INT, CINE, CENA, ANIMAIS, FAUNA };

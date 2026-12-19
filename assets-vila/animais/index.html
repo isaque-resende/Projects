@@ -38,6 +38,7 @@ const ANIMAIS = [
   ['cabra', 'Cabra', 0.9], ['ovelha', 'Ovelha', 0.8], ['ibex', 'Íbex', 1.0], ['gazela', 'Gazela', 1.2],
   ['lobo', 'Lobo', 1.3], ['raposa', 'Raposa', 1.1], ['galinha1', 'Galinha', 0.45], ['galinha2', 'Galinha ruiva', 0.45],
   ['pomba1', 'Pomba', 0.35], ['pomba2', 'Pomba cinza', 0.35],
+  ['leao', 'Leão', 0.95], ['zebra', 'Zebra', 1.1], ['elefante', 'Elefante', 1.0], ['girafa', 'Girafa', 1.3], ['pavao', 'Pavão', 0.5], ['flamingo', 'Flamingo', 0.78], ['tucano', 'Tucano', 0.33],
 ];
 const ACOES = ['Parado', 'Andar', 'Comer'];
 
@@ -98,7 +99,7 @@ async function trabalhador() {
     const raiz = g.scene;
     raiz.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
     const col = it.i % 7, lin = Math.floor(it.i / 7);
-    const base = new THREE.Vector3((col - 3) * 2.8, 0, (lin - 0.5) * 4.2);
+    const base = new THREE.Vector3((col - 3) * 2.8, 0, (lin - 0.5) * 4.2 - (lin === 2 ? 15 : 0));
     raiz.position.copy(base); scene.add(raiz);
     const mx = new THREE.AnimationMixer(raiz);
     const clips = Object.fromEntries(g.animations.map((c) => [c.name, mx.clipAction(c)]));

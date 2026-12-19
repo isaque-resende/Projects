@@ -29,7 +29,7 @@ const terreno = mapaAltura(TERRENO, 0.35, { suave: true });
 const CURSOS = Object.entries(LAY.rios).map(([n, pts]) => ({ n, pts, w: LAY.meias[n] }));
 function distRio(x, z) {
   let m = 1e9;
-  for (const c of CURSOS) for (const [px, pz] of c.pts) { const d = Math.hypot(px - x, pz - z) - c.w; if (d < m) m = d; }
+  for (const c of CURSOS) for (const [px, pz, pw] of c.pts) { const d = Math.hypot(px - x, pz - z) - (pw ?? c.w); if (d < m) m = d; }
   return m;
 }
 

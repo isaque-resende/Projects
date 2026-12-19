@@ -21,6 +21,10 @@ INT.coisa('o rio', ...P('fonte'), [
 INT.coisa('onde o rio entra no jardim', ...P('rio_entra'), [
   '“E saía um rio do Éden para regar o jardim…” (Gn 2.10)',
 ], { r: 5.0, verbo: 'olhar o rio' });
+INT.coisa('o remanso do rio', LAY.lago[0] + 5.5, LAY.lago[1], [
+  '“E disse Deus: Produzam as águas abundantemente répteis de alma vivente; e voem as aves sobre a face da expansão dos céus.” (Gn 1.20)',
+  'Adaptação: o texto fala do rio. Este remanso, os peixes que saltam e os flamingos são do jogo.',
+], { r: 3.5, verbo: 'olhar a água' });
 INT.coisa('a entrada do jardim', ...P('leste'), [
   '“E plantou o SENHOR Deus um jardim no Éden, da banda do Oriente.” (Gn 2.8)',
   'O jardim fica dentro da terra do Éden, a leste. Daqui se vê o Éden em volta.',

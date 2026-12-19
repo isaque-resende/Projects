@@ -19,6 +19,26 @@ Catorze animais gerados no Tripo, separados um a um no Blender, em escala real e
 | `pomba1.glb` | pomba branca | 0,24 m | 4.382 | 195 KB |
 | `pomba2.glb` | pomba cinza | 0,24 m | 4.116 | 183 KB |
 
+## Os do Éden
+
+Imagens do usuário, modeladas no Tripo, refeitas em malha leve (500 a 9 mil triângulos) com a cor e o relevo assados. Scripts: `npcs/scripts/animais_eden.py` e `serpente_eden.py`.
+
+| Arquivo | Animal | Clipes | GLB |
+| --- | --- | --- | --- |
+| `leao.glb` | leão, 1,25 m | Parado, Andar, Comer | 658 KB |
+| `elefante.glb` | elefante, 3,0 m | Parado, Andar, Comer (leva a tromba à boca) | 540 KB |
+| `girafa.glb` | girafa, 4,2 m | Parado, Andar, Comer (folhas do alto) | 716 KB |
+| `zebra.glb` | zebra, 1,5 m | Parado, Andar, Comer | 573 KB |
+| `tucano.glb` | tucano, 0,55 m | Parado, Andar, Comer | 296 KB |
+| `pavao.glb` | pavão de cauda aberta, 1,7 m | Parado, Andar, Comer | 413 KB |
+| `flamingo.glb` | flamingo, 1,35 m | Parado, Andar, Comer (baixa o pescoço até a água) | 305 KB |
+| `arara.glb` | arara, 1,3 m de asa a asa | Voar, Planar | 255 KB |
+| `peixe.glb` | peixe, 0,55 m | Nadar | 140 KB |
+| `borboleta.glb` | borboleta, 0,16 m | Voar | 52 KB |
+| `serpente.glb` | serpente com asas, 6,4 m | Enrolada (num tronco de 0,36 m de raio), Rastejar | 812 KB |
+
+As asas da serpente são malhas separadas (`asa_l`, `asa_r`): escondem-se quando ela perde as asas.
+
 ## Como usar
 
 - Origem nos pés, metros, cabeça para +Z no three.js (mesma frente dos NPCs e do discípulo).

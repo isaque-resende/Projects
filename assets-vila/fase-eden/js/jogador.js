@@ -63,12 +63,24 @@ function camAlvo(pj, dt) {
   return [alvo, pj.clone().add(V3(0, 1.05, 0))];
 }
 const FOLGA = criaFolga(arvoresPerto); if (globalThis.MODO_TESTE) globalThis.__FOLGA = FOLGA;
+// a folga olha só a cabeça; aqui, os ombros e as pernas: um galho entre ele e a lente faz a câmera passar para a frente
+// dele (um raio por quadro, em rodízio; nunca a menos de 4,5 m)
+const LIMPO = [1, 1, 1, 1], RL = new THREE.Raycaster(); let vezL = 0, kL = 1;
+function semGalho(pj, pos, dt) {
+  const cab = V3(pj.x, pj.y + 1.3, pj.z), L = pos.distanceTo(cab); if (L < 5.4) return pos;
+  const i = vezL++ % 4, lx = (pos.z - pj.z) / L, lz = -(pos.x - pj.x) / L, s = i % 2 ? 0.5 : -0.5;
+  const de = V3(pj.x + lx * s, pj.y + (i < 2 ? 1.35 : 0.5), pj.z + lz * s), dir = pos.clone().sub(de), D = dir.length(); RL.set(de, dir.normalize()); RL.far = D; RL.camera = camera;
+  const h = RL.intersectObjects(FOLGA.obst(), false).find((x) => x.distance > 5.2 && x.object.visible); LIMPO[i] = h ? (h.distance - 0.7) / D : 1;
+  const t = Math.min(...LIMPO); kL += (t - kL) * suave(t < kL ? 7 : 0.9, dt);
+  return cab.lerp(pos, kL);
+}
 function camPasso(dt, pj, primeira = false) {
   livre.passo(dt);
   const [alvo, olho] = camAlvo(pj, primeira ? 1 : dt);
   CAM.off.lerp(alvo.sub(pj), primeira ? 1 : suave(2.5, dt)); CAM.offO.lerp(olho.sub(pj), primeira ? 1 : suave(5, dt));
   CAM.pos.copy(pj).add(CAM.off); CAM.pos.y = Math.max(CAM.pos.y, terreno(CAM.pos.x, CAM.pos.z) + 1.0);
   CAM.pos.copy(FOLGA(V3(pj.x, pj.y + 1.3, pj.z), CAM.pos, primeira ? 1 : dt));      // nada alto entre ele e a câmera (folga.js)
+  CAM.pos.copy(semGalho(pj, CAM.pos, primeira ? 1 : dt));
   CAM.olho.copy(pj).add(CAM.offO); FOLGA.mira(pj, CAM.olho);      // perto, mira o meio do corpo
   camera.position.copy(CAM.pos); camera.lookAt(CAM.olho);
 }
