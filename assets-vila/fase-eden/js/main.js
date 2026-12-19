@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { E, LAY, fala, bate, fundo, scene, sun, renderer, CIRC, CAIXAS, botao, textoBotao } from './estado.js';
 import { terreno, AGUA, SOL_DIR, FRUTOS, canteirosPasso } from './cenario.js';
 import { MIX } from './gente.js';
-import { ajustaLente, jog, camera, ctl, tecla, JOY, toqueTela, fw, rt, mv, naArea, alturaEm, camPasso, CAM } from './jogador.js';
+import { ajustaLente, jog, camera, ctl, tecla, JOY, toqueTela, fw, rt, mv, naArea, alturaEm, camPasso, CAM, ALTO, PASSO } from './jogador.js';
 import { criaMarcador } from '../../limpo-motor/marcador.js';
 import { criaCaminho } from '../../limpo-motor/caminho.js';
 import { INT } from './interacoes.js';
@@ -30,7 +30,7 @@ ctl.aoToque = (e) => {
 };
 
 // ---------- laço ----------
-const marca = criaMarcador(scene, camera, jog.o);
+const marca = criaMarcador(scene, camera, jog.o, { altura: ALTO + 0.8 });
 const relogio = new THREE.Clock();
 let primeira = true;
 const laco = (forca) => {
@@ -52,7 +52,7 @@ const laco = (forca) => {
   let andou = false;
   if (mv.lengthSq() > 0) {
     mv.normalize(); const dispara = E.correndo || tecla.ShiftLeft || tecla.ShiftRight, corre = dispara || (JOY.on && Math.hypot(JOY.x, JOY.y) > 0.9) || (E.alvoToque && E.alvoToque.distanceTo(pj) > 6);
-    const v = (dispara ? 6.2 : corre ? 4.6 : 2.2) * dt, nx = pj.x + mv.x * v, nz = pj.z + mv.z * v;
+    const v = (dispara ? 6.2 : corre ? 4.6 : 2.2) * PASSO * dt, nx = pj.x + mv.x * v, nz = pj.z + mv.z * v;
     const f0 = fundo(pj.x, pj.z);
     const livre = (x, z) => { if (!naArea(x, z) || terreno(x, z) > pj.y + 0.55) return false; const f = fundo(x, z); return f <= 0 || f < f0 - 1e-4; };
     const x0 = pj.x, z0 = pj.z;

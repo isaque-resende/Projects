@@ -54,7 +54,7 @@ for (const [i, [nome, modelo, alto, heb, hebr, X = {}]] of LISTA.entries()) {
   // metade dentro do jardim, metade nos campos do Éden, logo fora da orla (os do campo vêm quando Adão sai)
   const a = (i / LISTA.length) * Math.PI * 2 + 0.3, rr = i % 2 ? RJ * 0.55 : RJ + 11, casa = X.agua ? margem(0.9) : X.em ? lugar(...X.em, 4, X.longe > 3 ? 2.2 : 1.2) : lugar(GX + Math.cos(a) * rr, GZ + Math.sin(a) * rr, 9);
   const st = ator(gAni[modelo], alto, casa.x, casa.z, rnd() * 6.28, rnd() < 0.5 ? 'Comer' : 'Parado');
-  const A = { st, nome, modelo, heb, hebr, casa, alvo: null, espera: 1 + rnd() * 4, nomeado: false, vel: X.nat ? X.nat * 0.85 : alto > 1.2 ? 0.9 : 0.6, longe: X.longe || 2.0, fica: !!X.fica, agua: !!X.agua };
+  const A = { st, nome, modelo, heb, hebr, casa, alvo: null, espera: 1 + rnd() * 4, nomeado: false, vel: X.nat ? X.nat * 0.85 : alto > 1.2 ? 0.9 : 0.6, longe: (X.longe || 2.0) + 0.9, fica: !!X.fica, agua: !!X.agua };
   if (X.nat) st.alt = X.nat / 0.72;      // (o ritmo do passo, para o pé não deslizar)
   ANIMAIS.push(A);
   A.it = INT.pessoa(nome, st, () => {
@@ -69,7 +69,7 @@ for (const [i, [nome, modelo, alto, heb, hebr, X = {}]] of LISTA.entries()) {
     L.push('Contexto: ' + heb + ' (' + hebr + ') é a palavra do hebraico bíblico para ' + nome.replace(/^(o|a) /, '') + '. O texto não diz que nomes Adão deu.');
     if (X.nota) L.push(X.nota);
     return L;
-  }, { r: 0.6 + (X.longe || 2.0), verbo: 'dar nome', titulo: '', quando: () => !A.nomeado, fim: () => {
+  }, { r: 1.6 + (X.longe || 2.0), verbo: 'dar nome', titulo: '', quando: () => !A.nomeado, fim: () => {
     primeira = false; A.nomeado = true; E.nomeados++; A.espera = 2; A.alvo = null;
     if (E.nomeados === LISTA.length) setTimeout(() => {
       fala('“E Adão pôs os nomes a todo o gado, e às aves dos céus, e a todo animal do campo; mas para o homem não se achava adjutora que estivesse como diante dele.” (Gn 2.20)');
@@ -89,8 +89,8 @@ function saiDaFrente(st, raio, pj, cam, dt) {
   if (E.cine || !cam) return false;
   const o = st.o.position, dx = cam.x - pj.x, dz = cam.z - pj.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
   // (a câmera olha de cima: só tapa Adão quem está a poucos passos dele, conforme o tamanho)
-  const t = (o.x - pj.x) * ux + (o.z - pj.z) * uz, q = (o.x - pj.x) * -uz + (o.z - pj.z) * ux, meia = raio + 0.35;
-  if (t < 0.3 || t > raio * 3.2 + 0.6 || Math.abs(q) > meia) return false;
+  const t = (o.x - pj.x) * ux + (o.z - pj.z) * uz, q = (o.x - pj.x) * -uz + (o.z - pj.z) * ux, meia = raio + 0.7;
+  if (t < 0.3 || t > raio * 3.2 + 0.2 || Math.abs(q) > meia) return false;
   const s = q < 0 ? -1 : 1; anda(st, new THREE.Vector3(o.x - uz * s * 2, 0, o.z + ux * s * 2), dt, 1.6); return true;
 }
 function animaisPasso(dt, pj, rumo = 0, cam = null) {
@@ -103,7 +103,7 @@ function animaisPasso(dt, pj, rumo = 0, cam = null) {
     if (A.fica && !A.nomeado && d < 6 && !E.cine) {      // o pavão e o flamingo não saem do lugar: só se viram para ele
       A.st.toca('Parado'); let k = Math.atan2(pj.x - o.position.x, pj.z - o.position.z) - o.rotation.y; k = Math.atan2(Math.sin(k), Math.cos(k)); o.rotation.y += k * Math.min(1, dt * 1.6); continue;
     }
-    if (!A.fica && !A.nomeado && d < 8 && !E.cine) {
+    if (!A.fica && !A.nomeado && d < 9.5 && !E.cine) {
       // para ao lado e um pouco à frente dele, do lado em que já está (por trás, tapava Adão da câmera)
       let l = Math.atan2(o.position.x - pj.x, o.position.z - pj.z) - rumo; l = Math.atan2(Math.sin(l), Math.cos(l));
       // (mas não do lado da câmera, onde ele taparia Adão)

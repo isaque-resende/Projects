@@ -25,12 +25,12 @@ const E = {
   fora: false,            // true = o jogador não comanda (pergunta, transição)
   alvoToque: null,
   jogVy: 0, jogNoChao: true,
-  dist: 19.5, distAlvo: 19.5,   // distância da câmera (pinça, roda e os botões da câmera livre)
+  dist: 25, distAlvo: 25,   // distância da câmera (pinça, roda e os botões da câmera livre)
   nomeados: 0,            // quantos animais já receberam nome (Gn 2.19-20); não é placar: só para a legenda de Gn 2.20
 };
 
 // ---------- obstáculos e interface (do motor comum) ----------
-const { CAIXAS, CIRC, bate, fundo } = criaColisao(0.25);
+const { CAIXAS, CIRC, bate, fundo } = criaColisao(0.4);
 CIRC.push(...LAY.obst.map(([x, z, r]) => ({ x, z, r })));
 const { botao, fade, fala, dialogo, textoBotao } = criaUI(E);
 
