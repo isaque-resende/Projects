@@ -4,11 +4,11 @@ import { carregaKit } from '../../limpo-motor/layout.js';
 import { LAY } from './estado.js';
 
 const ANIMAIS = ['cavalo', 'boi', 'jumento', 'ovelha', 'cabra', 'gazela', 'ibex', 'lobo', 'raposa', 'pomba1',
-  'leao', 'elefante', 'girafa', 'zebra', 'tucano', 'pavao', 'flamingo', 'arara', 'peixe', 'borboleta'];
+  'leao', 'elefante', 'girafa', 'zebra', 'tucano', 'pavao', 'flamingo', 'arara', 'peixe', 'borboleta', 'serpente'];
 const [gCen, gJog, gFlores, KIT, ...gAnimais] = await Promise.all([
-  baixar('../fase-eden/eden_cenario.glb?v=13'), baixar('../personagens/adao.glb?v=3'), baixar('../flores/flores.glb'),
+  baixar('../fase-eden/eden_cenario.glb?v=14'), baixar('../personagens/adao.glb?v=3'), baixar('../flores/flores.glb'),
   carregaKit(LAY.objetos),
-  ...ANIMAIS.map((a) => baixar('../animais/' + a + '.glb')),
+  ...ANIMAIS.map((a) => baixar('../animais/' + a + '.glb' + (a === 'serpente' ? '?v=2' : ''))),
 ]);
 const gAni = Object.fromEntries(ANIMAIS.map((a, i) => [a, gAnimais[i]]));
 

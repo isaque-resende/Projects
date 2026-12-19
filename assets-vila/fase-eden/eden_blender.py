@@ -65,7 +65,7 @@ _T = [[(37, 0), (28, 3), (20, 2), (12, -1), (4, 1)],
       [(4, 1), (-4, 0), (-11, -2), (-17, -4), (-26, 2), (-24, 12), (-13, 12), (-5, 11), (3, 10)],
       [(37, 0), (46, -12), (38, -33), (10, -45), (-28, -47), (-58, -38), (-72, -14), (-66, 14), (-46, 34), (-20, 46),
        (6, 49), (34, 35), (46, 14), (37, 0)],
-      [(12, -1), (12, -5), (10.4, -9.4)]]          # até a árvore da ciência
+      [(12, -1), (13.2, -5.2), (15, -10.2)]]          # até a árvore da ciência, diante do galho da serpente
 TRILHAS = [[(GX_ + a, GZ_ + b) for a, b in t] for t in _T]
 MEIA_RIO, MEIA_BRACO, FUNDO = 1.9, 1.3, 0.5
 # os vãos na orla do jardim (ângulo em graus, medido do leste, e meia-abertura): a entrada a leste; por onde o rio entra
@@ -318,7 +318,7 @@ k_vida = 12.3 / altura_kit('eden-arvores\\arvore_vida.glb', 'Arvore_Vida')
 k_cien = 11.6 / altura_kit('eden-arvores\\arvore_ciencia.glb', 'Arvore_Ciencia')
 v = poe('eden-arvores\\arvore_vida.glb', 'Arvore_Vida', VIDA[0], VIDA[1], math.pi / 4, k_vida, afunda=0.12)      # de frente para a câmera
 c = poe('eden-arvores\\arvore_ciencia.glb', 'Arvore_Ciencia', CIENCIA[0], CIENCIA[1], math.pi / 4, k_cien, afunda=0.12)      # o galho da serpente, à direita
-for o, (x, z), rc in ((v, VIDA, 2.1), (c, CIENCIA, 2.0)):
+for o, (x, z), rc in ((v, VIDA, 2.7), (c, CIENCIA, 3.2)):
     if o is not None: circulo('COL_' + o.name, x, z, rc, o); ARVORES.append((x, z, 7.0))
 empty_ref('JOGO_vida', VIDA[0], VIDA[1], tipo='SPHERE', tam=1.0)
 empty_ref('JOGO_ciencia', CIENCIA[0], CIENCIA[1], tipo='SPHERE', tam=1.0)
@@ -337,7 +337,7 @@ def perto_de(x, z, r):
 def marca_(x, z, q): CEL.setdefault((int(x // 5.0), int(z // 5.0)), []).append((x, z, q))
 
 
-def meio(x, z): return min(math.hypot(x - CLAREIRA[0], z - CLAREIRA[1]), 3 + math.hypot(x - CIENCIA[0] - 2, z - CIENCIA[1] - 3))
+def meio(x, z): return min(math.hypot(x - CLAREIRA[0], z - CLAREIRA[1]), 3 + math.hypot(x - CIENCIA[0] - 4, z - CIENCIA[1] - 3))
 
 
 # A câmera do jogo tem o ângulo fixo: olha do sudeste (+x, +z), 38° acima do chão. Nada alto fica entre ela e quem anda

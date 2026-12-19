@@ -12,6 +12,7 @@ import { ator, anda, chao } from './gente.js';
 import { terreno, distRio, distTrilha } from './cenario.js';
 import { INT } from './interacoes.js';
 import { LAY } from './estado.js';
+import { CABECA } from './serpente.js';
 
 // nome, modelo, altura (m), a palavra hebraica (transliterada e em hebraico) e o artigo
 const LISTA = [
@@ -27,7 +28,7 @@ const LISTA = [
   ['a pomba', 'pomba1', 0.28, 'yonah', 'יוֹנָה'],
   // os do Éden: onde moram (x, z), a velocidade natural do passo, a que distância param de Adão, e o contexto
   ['o leão', 'leao', 1.25, 'aryeh', 'אַרְיֵה', { em: [73, -1], nat: 0.95, longe: 2.4, nota: 'Aqui ele não é ameaça: a todo animal foi dada “toda a erva verde para mantimento” (Gn 1.30).' }],
-  ['o elefante', 'elefante', 2.9, null, null, { em: [87, 12], nat: 1.0, longe: 4.4, nota: 'Contexto: o hebraico bíblico não traz uma palavra certa para o elefante; fala do marfim (1Rs 10.22).' }],
+  ['o elefante', 'elefante', 2.9, null, null, { em: [72, 11], nat: 1.0, longe: 4.4, nota: 'Contexto: o hebraico bíblico não traz uma palavra certa para o elefante; fala do marfim (1Rs 10.22).' }],
   ['a girafa', 'girafa', 4.2, null, null, { em: [83, -11], nat: 1.3, longe: 3.8, nota: 'Contexto: há quem veja a girafa no zemer (זֶמֶר) de Dt 14.5, mas o sentido da palavra é incerto.' }],
   ['a zebra', 'zebra', 1.5, null, null, { em: [68, 19], nat: 1.1, longe: 2.5 }],
   ['o tucano', 'tucano', 0.55, null, null, { em: [54, -6], nat: 0.33, longe: 1.6 }],
@@ -99,7 +100,8 @@ function saiDaFrente(st, raio, pj, cam, dt) {
 function animaisPasso(dt, pj, rumo = 0, cam = null) {
   for (const A of ANIMAIS) {
     desvia(A.st.o);
-    if (saiDaFrente(A.st, (CORPO[A.modelo] || 0.45) * porte(A.modelo), pj, cam, dt)) { A.alvo = null; A.espera = 2; A.parar = true; continue; }
+    const corpo = (CORPO[A.modelo] || 0.45) * porte(A.modelo), naArvore = Math.hypot(pj.x - CABECA.x, pj.z - CABECA.z) < 9;
+    if (saiDaFrente(A.st, corpo, pj, cam, dt) || (naArvore && saiDaFrente(A.st, corpo + 1.5, CABECA, cam, dt))) { A.alvo = null; A.espera = 2; A.parar = true; continue; }
     if (A.parar) { A.parar = false; A.st.toca('Parado'); }
     const o = A.st.o, d = Math.hypot(pj.x - o.position.x, pj.z - o.position.z);
     o.visible = E.cine || d < 70;

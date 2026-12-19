@@ -13,7 +13,7 @@ INT.coisa('a árvore da ciência do bem e do mal', ...P('ciencia'), [
   '“…e a árvore da ciência do bem e do mal.” (Gn 2.9)',
   '“E ordenou o SENHOR Deus ao homem, dizendo: De toda árvore do jardim comerás livremente, mas da árvore da ciência do bem e do mal, dela não comerás; porque, no dia em que dela comeres, certamente morrerás.” (Gn 2.16-17)',
   'Adaptação: o texto não diz que fruto era (não era, necessariamente, uma maçã). Os frutos vermelhos são do jogo.',
-], { r: 6.4, verbo: 'olhar a árvore da ciência' });
+], { r: 7.6, verbo: 'olhar a árvore da ciência' });
 INT.coisa('o rio', ...P('fonte'), [
   '“E saía um rio do Éden para regar o jardim…” (Gn 2.10)',
   'O rio vem das colinas do Éden, a oeste, e corre para o jardim.',

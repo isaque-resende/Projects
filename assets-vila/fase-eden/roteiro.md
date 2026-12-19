@@ -82,6 +82,7 @@ O jogador anda como Adão, envolto em luz (tradição, PP 45), dentro do jardim 
 | cada um dos quatro braços (Pisom, Giom, Hidéquel, Eufrates) | olhar | Gn 2.11-14 |
 | a árvore da vida | olhar | Gn 2.9 |
 | a árvore da ciência do bem e do mal | olhar; a ordem de Deus, só citada | Gn 2.9; 2.16-17 |
+| a serpente | olhar | Gn 3.1; Gn 3.14; PP 53 (tradição) |
 | os animais | **dar nome** a cada um (o nome hebraico, rótulo contexto) | Gn 2.19 |
 | depois de dar nome a todos | legenda | Gn 2.20 |
 | a primeira vez que o jogador se vê | legenda com o rótulo de tradição | Gn 2.25 + PP 45 |
@@ -89,7 +90,7 @@ O jogador anda como Adão, envolto em luz (tradição, PP 45), dentro do jardim 
 Os animais vêm a ele (Gn 2.19: "os trouxe a Adão"); o pavão e o flamingo só se viram para ele. Para os que o hebraico bíblico
 não nomeia com certeza (elefante, girafa, zebra, tucano, flamingo), o jogo diz isso, e não inventa nome. O rio se alarga num
 remanso a oeste das árvores (adaptação), com flamingos e peixes que saltam (Gn 1.20); araras voam em volta e borboletas andam
-pelas flores. A serpente está modelada e só entra na cena da tentação. Lobo, ovelha, raposa e pomba convivem sem medo (Gn 1.30).
+pelas flores. A serpente está enrolada no galho baixo da árvore da ciência (Gn 3.1; as asas, tradição, PP 53): só se olha; ela só fala na cena da tentação. Lobo, ovelha, raposa e pomba convivem sem medo (Gn 1.30).
 
 ### 3. A mulher (Gn 2.21-25) — próxima versão
 

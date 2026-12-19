@@ -11,6 +11,7 @@ import { criaCaminho } from '../../limpo-motor/caminho.js';
 import { INT } from './interacoes.js';
 import { ANIMAIS, animaisPasso } from './animais.js';
 import { FAUNA, faunaPasso } from './fauna.js';
+import { SERPENTE, CABECA, serpentePasso } from './serpente.js';
 import { CINE, CENA, cenasPasso } from './cenas.js';
 
 // ---------- o botão de ação ----------
@@ -81,7 +82,7 @@ const laco = (forca) => {
   E.dentro = dentro;
 
   // os animais, a água e os frutos da árvore da vida (um brilho que respira)
-  animaisPasso(dt, pj, jog.o.rotation.y, camera.position); faunaPasso(dt, pj, camera.position); cenasPasso(dt);
+  animaisPasso(dt, pj, jog.o.rotation.y, camera.position); faunaPasso(dt, pj, camera.position); serpentePasso(pj); cenasPasso(dt);
   if (AGUA) AGUA.material.emissiveIntensity = 0.3 + 0.08 * Math.sin(t * 1.3);
   if (FRUTOS[0]) FRUTOS[0].material.emissiveIntensity = 0.45 + 0.15 * Math.sin(t * 1.7);
 
@@ -105,6 +106,6 @@ if (!(globalThis.MODO_TESTE && new URLSearchParams(location.search).has('parado'
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; ajustaLente(); });
 
 // para os testes automáticos: abrir com ?teste (ou pelo teste.html) e usar TESTE no console
-if (globalThis.MODO_TESTE) globalThis.TESTE = { caminho, MIX, E, jog, laco, marca, tecla, bate, alturaEm: (x, z) => terreno(x, z), chaoTerra: terreno, scene, camera, CIRC, CAIXAS, renderer, LAY, acionar, INT, CINE, CENA, ANIMAIS, FAUNA };
+if (globalThis.MODO_TESTE) globalThis.TESTE = { caminho, MIX, E, jog, laco, marca, tecla, bate, alturaEm: (x, z) => terreno(x, z), chaoTerra: terreno, scene, camera, CIRC, CAIXAS, renderer, LAY, acionar, INT, CINE, CENA, ANIMAIS, FAUNA, SERPENTE, CABECA };
 if (globalThis.MODO_TESTE && new URLSearchParams(location.search).has('eva')) { const [{ baixar }, { ator }, { vesteDeLuz }] = await Promise.all([import('../../limpo-motor/base.js'), import('./gente.js'), import('./veste.js')]); const ev = ator(await baixar('../personagens/eva.glb'), 3.35, jog.o.position.x, jog.o.position.z, 0, 'Parado'); vesteDeLuz(ev); ev.o.visible = false; globalThis.EVA_TESTE = ev; }
 if (globalThis.MODO_TESTE && new URLSearchParams(location.search).has('eva')) { const [{ baixar }, { ator }, { vesteDeLuz }] = await Promise.all([import('../../limpo-motor/base.js'), import('./gente.js'), import('./veste.js')]); const ev = ator(await baixar('../personagens/eva.glb'), 3.35, jog.o.position.x, jog.o.position.z, 0, 'Parado'); vesteDeLuz(ev); ev.o.visible = false; globalThis.EVA_TESTE = ev; }
