@@ -43,7 +43,7 @@ EDEN = (38.0, 0.0, 84.0, 66.0)          # a terra do Éden onde se anda: centro 
 JARDIM = (62.0, 0.0, 34.0)               # o jardim, a leste: centro x, z e o raio da orla
 GX_, GZ_, RJ = JARDIM
 VIDA = (GX_ - 4.0, GZ_ - 6.0)            # a árvore da vida, no meio do jardim
-CIENCIA = (GX_ + 6.0, GZ_ - 6.0)         # a árvore da ciência do bem e do mal, ao lado
+CIENCIA = (GX_ + 9.0, GZ_ - 13.0)        # a árvore da ciência do bem e do mal, ao lado
 CLAREIRA = (GX_ + 1.0, GZ_ + 0.5)        # a clareira fica diante delas, do lado da câmera (que olha do sudeste)
 INICIO = (GX_ + 20.0, GZ_ + 2.0)         # dentro do jardim, a leste das árvores, olhando para o oeste
 # o rio: da fonte, nas colinas a noroeste do Éden, até o jardim; dentro dele; e a divisão, logo ao sair, ao sul
@@ -58,12 +58,14 @@ BRACOS = {
 }
 # as trilhas (relativas ao meio do jardim): da entrada às duas árvores, uma volta ao norte, outra ao sul, outra além do
 # rio (que se passa a vau); e, fora, o caminho em volta do jardim pela terra do Éden
+# (a volta do norte passa longe, por trás das duas árvores grandes, e atravessa o rio: mais perto, elas tapariam quem anda)
 _T = [[(37, 0), (28, 3), (20, 2), (12, -1), (4, 1)],
-      [(20, 2), (21, -10), (12, -21), (-3, -23), (-14, -19), (-13, -10), (-11, -2)],
+      [(20, 2), (21, -10), (14, -22), (1, -27), (-9, -24), (-17, -19), (-28, -10), (-26, 2)],
       [(20, 2), (25, 13), (16, 23), (5, 19), (3, 10), (3, 3)],
       [(4, 1), (-4, 0), (-11, -2), (-17, -4), (-26, 2), (-24, 12), (-13, 12), (-5, 11), (3, 10)],
       [(37, 0), (46, -12), (38, -33), (10, -45), (-28, -47), (-58, -38), (-72, -14), (-66, 14), (-46, 34), (-20, 46),
-       (6, 49), (34, 35), (46, 14), (37, 0)]]
+       (6, 49), (34, 35), (46, 14), (37, 0)],
+      [(12, -1), (12, -5), (10.4, -9.4)]]          # até a árvore da ciência
 TRILHAS = [[(GX_ + a, GZ_ + b) for a, b in t] for t in _T]
 MEIA_RIO, MEIA_BRACO, FUNDO = 1.9, 1.3, 0.5
 # os vãos na orla do jardim (ângulo em graus, medido do leste, e meia-abertura): a entrada a leste; por onde o rio entra
@@ -252,7 +254,7 @@ def importa(arq):
     return novos
 
 
-KITS = ['figueiras\\figueiras.glb', 'romanzeiras\\romanzeiras.glb', 'amendoeiras\\amendoeiras.glb', 'oliveiras\\oliveiras.glb',
+KITS = ['eden-arvores\\arvore_vida.glb', 'figueiras\\figueiras.glb', 'romanzeiras\\romanzeiras.glb', 'amendoeiras\\amendoeiras.glb', 'oliveiras\\oliveiras.glb',
         'terebintos\\terebintos.glb', 'alfarrobeiras\\alfarrobeiras.glb', 'carvalhos\\carvalhos.glb', 'casa-porta\\tamareiras.glb', 'esteva\\esteva.glb', 'tomilho\\tomilho.glb', 'lentiscos\\lentiscos.glb',
         'pinheiros\\pinheiros.glb', 'casa-porta\\rochas.glb', 'flores\\flores.glb']
 for arq in KITS: importa(arq)
@@ -309,15 +311,15 @@ def altura_kit(arq, no):
 
 
 # ---------------- as duas árvores do meio do jardim ----------------
-# o texto não diz de que espécie eram, nem que fruto davam: o jogo usa um terebinto antigo, grande, para cada uma (a da
-# vida no verão, a da ciência no outono, de folha avermelhada), e põe os frutos no jogo (cenario.js)
+# o texto não diz de que espécie eram, nem que fruto davam. A da vida é modelo próprio do usuário (arvore_eden.py), com os
+# frutos nela; a da ciência, por enquanto, um terebinto de outono, com os frutos postos no jogo (cenario.js)
 ARVORES = []
-k_vida = 9.5 / altura_kit('terebintos\\terebintos.glb', 'Terebinto4_Anciao_Verao')
+k_vida = 12.3 / altura_kit('eden-arvores\\arvore_vida.glb', 'Arvore_Vida')
 k_cien = 8.5 / altura_kit('terebintos\\terebintos.glb', 'Terebinto4_Anciao_Outono')
-v = poe('terebintos\\terebintos.glb', 'Terebinto4_Anciao_Verao', VIDA[0], VIDA[1], 0.6, k_vida, afunda=0.15)
+v = poe('eden-arvores\\arvore_vida.glb', 'Arvore_Vida', VIDA[0], VIDA[1], math.pi / 4, k_vida, afunda=0.12)      # de frente para a câmera
 c = poe('terebintos\\terebintos.glb', 'Terebinto4_Anciao_Outono', CIENCIA[0], CIENCIA[1], 2.4, k_cien, afunda=0.15)
-for o, (x, z) in ((v, VIDA), (c, CIENCIA)):
-    if o is not None: circulo('COL_' + o.name, x, z, 0.9, o); ARVORES.append((x, z, 7.0))
+for o, (x, z), rc in ((v, VIDA, 2.1), (c, CIENCIA, 0.9)):
+    if o is not None: circulo('COL_' + o.name, x, z, rc, o); ARVORES.append((x, z, 7.0))
 empty_ref('JOGO_vida', VIDA[0], VIDA[1], tipo='SPHERE', tam=1.0)
 empty_ref('JOGO_ciencia', CIENCIA[0], CIENCIA[1], tipo='SPHERE', tam=1.0)
 
@@ -335,7 +337,7 @@ def perto_de(x, z, r):
 def marca_(x, z, q): CEL.setdefault((int(x // 5.0), int(z // 5.0)), []).append((x, z, q))
 
 
-def meio(x, z): return math.hypot(x - CLAREIRA[0], z - CLAREIRA[1])
+def meio(x, z): return min(math.hypot(x - CLAREIRA[0], z - CLAREIRA[1]), 3 + math.hypot(x - CIENCIA[0] - 2, z - CIENCIA[1] - 3))
 
 
 # A câmera do jogo tem o ângulo fixo: olha do sudeste (+x, +z), 38° acima do chão. Nada alto fica entre ela e quem anda
@@ -380,7 +382,7 @@ for fila, (r0, passo) in enumerate(((RJ + 0.6, 3.6), (RJ + 3.8, 4.4))):
 for i in range(int(2 * math.pi * RJ / 1.6)):
     a = i * 1.6 / RJ; x, z = GX_ + math.cos(a) * (RJ + 1.6), GZ_ + math.sin(a) * (RJ + 1.6)
     if not no_vao(x, z) and dist_rio(x, z)[0] > 1.4: circulo('COL_Orla_%d' % i, x, z, 1.0)
-marca_(VIDA[0], VIDA[1], 2.2); marca_(CIENCIA[0], CIENCIA[1], 1.9)
+marca_(VIDA[0], VIDA[1], 2.7); marca_(CIENCIA[0], CIENCIA[1], 1.9)
 # tamareiras na beira do rio, dentro do jardim
 for x, z in ((38.5, -16.0), (49.0, -8.5), (43.0, -3.5), (52.0, 4.5), (33.0, -3.0), (55.0, 23.0), (70.0, 30.0)):
     if tapa(x, z, 9.0, 4.0): continue

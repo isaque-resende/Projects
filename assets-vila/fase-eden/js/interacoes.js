@@ -8,7 +8,7 @@ const P = (n) => [LAY[n][0], LAY[n][2]];
 INT.coisa('a árvore da vida', ...P('vida'), [
   '“E o SENHOR Deus fez brotar da terra toda árvore agradável à vista e boa para comida, e a árvore da vida no meio do jardim.” (Gn 2.9)',
   'Adaptação: o texto não diz de que espécie era a árvore nem que fruto dava. Os frutos dourados são do jogo.',
-], { r: 4.6, verbo: 'olhar a árvore da vida' });
+], { r: 7.6, verbo: 'olhar a árvore da vida' });
 INT.coisa('a árvore da ciência do bem e do mal', ...P('ciencia'), [
   '“…e a árvore da ciência do bem e do mal.” (Gn 2.9)',
   '“E ordenou o SENHOR Deus ao homem, dizendo: De toda árvore do jardim comerás livremente, mas da árvore da ciência do bem e do mal, dela não comerás; porque, no dia em que dela comeres, certamente morrerás.” (Gn 2.16-17)',

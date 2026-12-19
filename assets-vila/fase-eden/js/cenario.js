@@ -109,7 +109,8 @@ function frutos(arv, cor, brilho, n) {
   }
   inst.count = k; inst.castShadow = true; scene.add(inst); FRUTOS.push(inst);
 }
-frutos(DUAS.vida, 0xf2c94c, 0.55, 70);
+// (a da vida já vem com os frutos: só ganham o brilho)
+DUAS.vida?.traverse((m) => { if (m.isMesh && /_fruto/.test(m.material.name)) { m.material.emissive.set(0xffc860); m.material.emissiveMap = m.material.map; FRUTOS.push(m); } });
 frutos(DUAS.ciencia, 0xc8502c, 0.12, 55);
 
 // ---------- flores, em massas ----------
