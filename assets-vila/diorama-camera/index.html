@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#cfe6df">
+<title>Diorama da Estrada de Emaús — câmera de estratégia</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe6df; font-family: system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #rotulos { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .rot { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px;
+    background: #2b3a3fcc; color: #fff; font: 700 13px/1 system-ui, sans-serif; white-space: nowrap; text-shadow: 0 1px 2px #0008;
+    transition: opacity .25s; will-change: transform; }
+  .rot b { min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border-radius: 10px; background: #e8a33a; color: #3b2608; display: grid; place-items: center; font-size: 12px; text-shadow: none; }
+  .rot.verde b { background: #7bc15a; color: #173a0c; }
+  .rot.azul b { background: #5db4e8; color: #0b2f47; }
+  .rot.pino { padding: 0; width: 34px; height: 34px; justify-content: center; font-size: 18px; background: #e8a33acc; color: #3b2608; text-shadow: none; }
+  .rot.pino span, .rot.pino b { display: none; }
+  .rot.pino::after { content: attr(data-icone); }
+  .rot.oculto { opacity: 0; }
+  #hud { position: fixed; left: calc(10px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .pilula { background: #2b3a3fcc; color: #fff; padding: 7px 12px; border-radius: 10px; font: 600 13px/1.2 system-ui, sans-serif; }
+  .pilula small { display: block; opacity: .7; font-weight: 500; margin-top: 2px; }
+  #botoes { position: fixed; right: calc(10px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+  #botoes button { border: 0; padding: 11px 16px; border-radius: 12px; background: linear-gradient(#4aa3dd, #2c7bb8); color: #fff; font: 700 14px system-ui, sans-serif;
+    box-shadow: 0 3px 0 #1c557f, 0 5px 10px #0004; cursor: pointer; }
+  #botoes button.on { background: linear-gradient(#f0b94a, #d68b1c); box-shadow: 0 3px 0 #8f5a0e, 0 5px 10px #0004; color: #3b2608; }
+  #botoes button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1c557f; }
+  #dica { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); color: #fff; background: #2b3a3f99; padding: 6px 12px; border-radius: 999px; font: 500 12px system-ui, sans-serif; pointer-events: none; white-space: nowrap; }
+  #carga { position: fixed; inset: 0; background: #cfe6df; display: grid; place-items: center; color: #3b4a3a; font: 600 18px system-ui, sans-serif; transition: opacity .8s; }
+  @media (max-width: 640px) { #dica { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="rotulos"></div>
+<div id="hud">
+  <div class="pilula">Estrada de Emaús<small>Lucas 24.13-35 · 60 estádios de Jerusalém</small></div>
+  <div class="pilula" id="info">zoom 0 m</div>
+</div>
+<div id="botoes">
+  <button id="bSeguir">Seguir</button>
+  <button id="bHora">Entardecer</button>
+  <button id="bReset">Centralizar</button>
+</div>
+<div id="dica">arraste: mover · pinça / roda: zoom · Shift+arrastar ou 2 dedos girando: girar</div>
+<div id="carga">Carregando a estrada…</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { baixar, sombra } from '../limpo-motor/base.js';   // o mesmo carregador (meshopt + WebP) das fases do jogo
+
+/* =====================================================================
+   1. RENDERER, CENA, LUZ  (o "look": cores saturadas, sombra suave, neblina)
+   ===================================================================== */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;   // mantém as cores saturadas (ACES escurece e dessatura)
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog('#cfe6df', 60, 200);
+scene.background = new THREE.Color('#cfe6df');
+
+const hemi = new THREE.HemisphereLight('#cfe6ff', '#c9a47a', 1.35);
+const sun = new THREE.DirectionalLight('#ffe4bc', 3.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 200 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+scene.add(hemi, sun, sun.target);
+
+// dois "momentos do dia" (Lc 24.29: "o dia já declina"): a luz faz metade do clima
+const solDir = new THREE.Vector3(30, 50, 22);
+const HORAS = {
+  manha: { fundo: '#cfe6df', hemiC: '#cfe6ff', hemiG: '#c9a47a', hemiI: 1.35, solC: '#ffe4bc', solI: 3.2, solDir: [30, 50, 22], exp: 1.0 },
+  tarde: { fundo: '#f2c79c', hemiC: '#ffd9b0', hemiG: '#9a7a4a', hemiI: 1.1,  solC: '#ff9d52', solI: 3.4, solDir: [-46, 17, 26], exp: 1.0 },
+};
+let hora = 'manha';
+const alvoCor = (c) => new THREE.Color(c);
+function aplicaHora(dt) {
+  const H = HORAS[hora], k = 1 - Math.exp(-dt * 2.2);
+  scene.background.lerp(alvoCor(H.fundo), k); scene.fog.color.copy(scene.background);
+  hemi.color.lerp(alvoCor(H.hemiC), k); hemi.groundColor.lerp(alvoCor(H.hemiG), k);
+  hemi.intensity += (H.hemiI - hemi.intensity) * k;
+  sun.color.lerp(alvoCor(H.solC), k); sun.intensity += (H.solI - sun.intensity) * k;
+  solDir.lerp(new THREE.Vector3(...H.solDir), k);
+  renderer.toneMappingExposure += (H.exp - renderer.toneMappingExposure) * k;
+}
+
+/* =====================================================================
+   2. CÂMERA DE ESTRATÉGIA: FOV baixo, olhando de cima, órbita em volta de um ponto no chão
+   ===================================================================== */
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 1, 600);
+const alvo = new THREE.Vector3(-26, 0, 17);          // ponto no chão para onde a câmera olha
+const DIST_MIN = 11, DIST_MAX = 95;
+let dist = 24, distAlvo = 24, yaw = THREE.MathUtils.degToRad(-35);
+const vel = new THREE.Vector3();                  // inércia do arrasto
+let seguindo = false;
+const LIMITE = 32;                                // a câmera não passa da borda da ilha
+
+// quanto mais longe, mais de cima (como no jogo); perto, mais inclinada
+const pitchDe = (d) => THREE.MathUtils.degToRad(THREE.MathUtils.lerp(40, 62, THREE.MathUtils.smoothstep(d, DIST_MIN, DIST_MAX)));
+
+function atualizaCamera() {
+  const p = pitchDe(dist);
+  camera.position.set(
+    alvo.x + dist * Math.cos(p) * Math.sin(yaw),
+    alvo.y + dist * Math.sin(p),
+    alvo.z + dist * Math.cos(p) * Math.cos(yaw));
+  camera.lookAt(alvo);
+  // a neblina acompanha o zoom: só pega o que está além do alvo (as bordas do mundo)
+  scene.fog.near = dist * 1.5; scene.fog.far = dist * 1.5 + 140;
+  // a sombra do sol segue o alvo (frustum pequeno = sombra nítida)
+  sun.target.position.copy(alvo);
+  sun.position.copy(alvo).addScaledVector(solDir.clone().normalize(), 90);
+  const s = THREE.MathUtils.clamp(dist * 0.9, 24, 60);
+  const sc = sun.shadow.camera;
+  if (Math.abs(sc.right - s) > 0.5) { sc.left = -s; sc.right = s; sc.top = s; sc.bottom = -s; sc.updateProjectionMatrix(); }
+}
+
+// ----- controles: arrastar o chão (raycast no plano y=0), pinça, roda, giro -----
+const plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function chaoSob(x, y, out) {
+  ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return ray.ray.intersectPlane(plano, out);
+}
+const ptrs = new Map();
+let agarrado = null, pinca = null, ultimo = { t: 0 };
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  vel.set(0, 0, 0); seguindo && toggleSeguir(false);
+  if (ptrs.size === 1) { agarrado = chaoSob(e.clientX, e.clientY, new THREE.Vector3()); ultimo = { t: performance.now(), x: alvo.x, z: alvo.z }; }
+  if (ptrs.size === 2) { agarrado = null; const [a, b] = [...ptrs.values()]; pinca = { d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x), dist: distAlvo, yaw }; }
+});
+cv.addEventListener('pointermove', (e) => {
+  const p = ptrs.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1 && agarrado) {
+    if (e.shiftKey || e.buttons & 2) { yaw -= e.movementX * 0.006; agarrado = chaoSob(e.clientX, e.clientY, new THREE.Vector3()); return; }
+    const atual = chaoSob(e.clientX, e.clientY, new THREE.Vector3()); if (!atual) return;
+    const antes = alvo.clone();
+    alvo.add(agarrado.clone().sub(atual));        // o ponto do chão fica "colado" no dedo
+    limita(); atualizaCamera();
+    const agora = performance.now(), dt = Math.max(1, agora - ultimo.t) / 1000;
+    vel.set((alvo.x - antes.x) / Math.max(dt, 1 / 120), 0, (alvo.z - antes.z) / Math.max(dt, 1 / 120)).multiplyScalar(0.5).add(vel.clone().multiplyScalar(0.5));
+    ultimo.t = agora;
+  } else if (ptrs.size === 2 && pinca) {
+    const [a, b] = [...ptrs.values()];
+    distAlvo = THREE.MathUtils.clamp(pinca.dist * pinca.d / Math.hypot(a.x - b.x, a.y - b.y), DIST_MIN, DIST_MAX);
+    yaw = pinca.yaw - (Math.atan2(b.y - a.y, b.x - a.x) - pinca.ang);
+  }
+});
+const solta = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinca = null; if (ptrs.size === 0) agarrado = null; if (performance.now() - ultimo.t > 90) vel.set(0, 0, 0); };
+cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+cv.addEventListener('wheel', (e) => { e.preventDefault(); distAlvo = THREE.MathUtils.clamp(distAlvo * Math.exp(e.deltaY * 0.0012), DIST_MIN, DIST_MAX); }, { passive: false });
+const teclas = {};
+addEventListener('keydown', (e) => { teclas[e.code] = true; }); addEventListener('keyup', (e) => { teclas[e.code] = false; });
+function limita() { alvo.x = THREE.MathUtils.clamp(alvo.x, -LIMITE, LIMITE); alvo.z = THREE.MathUtils.clamp(alvo.z, -LIMITE, LIMITE); }
+
+/* =====================================================================
+   3. TERRENO: bloco com bordas de penhasco, estrada pintada, vértices coloridos (sem textura)
+   ===================================================================== */
+const METADE = 40, RAIO = 12;
+const estrada = new THREE.CatmullRomCurve3([
+  [-36, 0, 22], [-24, 0, 14], [-14, 0, 14], [-4, 0, 6], [6, 0, 8], [14, 0, 0], [20, 0, -8], [25, 0, -12],
+].map((p) => new THREE.Vector3(...p)));
+const estPts = estrada.getSpacedPoints(300);
+const VILA = new THREE.Vector3(27, 0, -15);
+const distEstrada = (x, z) => { let m = 1e9; for (const p of estPts) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+const ss = THREE.MathUtils.smoothstep;
+const ruido = (x, z) => Math.sin(x * 0.11 + 1.3) * Math.cos(z * 0.09 - .4) + 0.5 * Math.sin(x * 0.23 - z * 0.17 + 2) + 0.25 * Math.sin(x * 0.51 + z * 0.43);
+// sdf de um quadrado de cantos arredondados (positivo = fora)
+const sdf = (x, z) => { const qx = Math.abs(x) - (METADE - RAIO), qz = Math.abs(z) - (METADE - RAIO); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - RAIO; };
+function altura(x, z) {
+  let h = 0.9 * ruido(x, z);
+  h *= ss(distEstrada(x, z), 2.5, 11);                       // a estrada corta o relevo e fica plana
+  h *= ss(Math.hypot(x - VILA.x, z - VILA.z), 10, 22);       // a vila fica num platô
+  return h + 0.6;
+}
+function terreno() {
+  const N = 200, g = new THREE.PlaneGeometry(METADE * 2 + 14, METADE * 2 + 14, N, N).rotateX(-Math.PI / 2);
+  const pos = g.attributes.position, cor = new Float32Array(pos.count * 3), c = new THREE.Color();
+  const verde1 = new THREE.Color('#78c04d'), verde2 = new THREE.Color('#68b343'), seco = new THREE.Color('#a6b84f'),
+        terra = new THREE.Color('#d2b27a'), rocha = new THREE.Color('#9a7b57'), rocha2 = new THREE.Color('#7e6347');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const d = sdf(x + (ruido(z * 3, x * 3) * 0.7), z + (ruido(x * 3.3, z * 2.7) * 0.7));   // borda irregular
+    let y = altura(x, z);
+    if (d > 0) { y -= ss(d, 0, 2.6) * 7.2 + Math.max(0, d - 2.6) * 2; }                     // despenca: parede do penhasco
+    pos.setY(i, y);
+    const n = ruido(x * 1.7, z * 1.7) * 0.5 + 0.5, dr = distEstrada(x, z);
+    c.copy(verde1).lerp(verde2, ss(n, 0.25, 0.75)).lerp(seco, ss(ruido(x * 0.4 + 9, z * 0.4), 0.5, 1.2) * 0.3);
+    c.lerp(terra, 1 - ss(dr, 1.4, 2.9));                                                     // estrada de terra com borda macia
+    c.lerp(terra, (1 - ss(Math.hypot(x - VILA.x, z - VILA.z), 6, 13)) * 0.6);
+    if (d > -0.4) c.lerp(y > -0.2 ? rocha : (n > 0.5 ? rocha : rocha2), ss(d, -0.4, 0.6));  // lateral em tom de rocha
+    if (d > 0.3) c.multiplyScalar(0.8 + 0.35 * n);                                          // listras de estrato
+    cor.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(cor, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
+  m.receiveShadow = true; scene.add(m); return m;
+}
+terreno();
+
+// mar em volta da ilha: plano com textura de brilho rolando e cor que some na neblina
+function mar() {
+  const cvs = document.createElement('canvas'); cvs.width = cvs.height = 256; const x = cvs.getContext('2d');
+  x.fillStyle = '#2f8f8f'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 90; i++) { const px = Math.random() * 256, py = Math.random() * 256, r = 8 + Math.random() * 26;
+    const gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(190,255,240,.35)'); gr.addColorStop(1, 'rgba(190,255,240,0)');
+    for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { x.save(); x.translate(ox, oy); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2); x.restore(); } }
+  const t = new THREE.CanvasTexture(cvs); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 60); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, roughness: .35, metalness: 0, color: '#9fd8d0' }));
+  m.position.y = -4.4; m.receiveShadow = true; scene.add(m); return t;
+}
+const mapaMar = mar();
+
+/* =====================================================================
+   4. ASSETS DO JOGO: carrega os .glb e espalha com InstancedMesh (poucas draw calls)
+   ===================================================================== */
+const rnd = (() => { let s = 20; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const R = (a, b) => a + (b - a) * rnd();
+const [gOliv, gCasas, gTam, gRoch, gCip, gFlor, gPast, gBarr, gArv, gJum, gOve, gCle, gDis, gOcu] = await Promise.all([
+  baixar('../oliveiras/oliveiras.glb'), baixar('../casas/casa_cottage.glb'), baixar('../casa-porta/tamareiras.glb'), baixar('../casa-porta/rochas.glb'),
+  baixar('../diorama-ciprestes/ciprestes.glb'), baixar('../flores/flores.glb'), baixar('../casa-porta/pastoril.glb'), baixar('../casa-porta/barracas.glb'),
+  baixar('../casa-porta/arvores_frondosas.glb'), baixar('../animais/jumento.glb'), baixar('../animais/ovelha.glb'),
+  baixar('../cleopas/cleopas.glb'), baixar('../discipulo/discipulo.glb'), baixar('../jesus/oculto.glb'),
+]);
+const peca = (g, nome) => { const o = g.scene.getObjectByName(nome); if (!o) throw new Error('sem peça ' + nome); return o; };
+
+// truque de arte do jogo: normais dos cartões apontando para cima, para a folhagem receber a mesma luz do chão (sem escurecer de lado)
+function normaisUp(o) {
+  if (o.userData.up) return; o.userData.up = true;
+  const g = o.geometry = o.geometry.clone(), n = new Float32Array(g.attributes.position.count * 3);
+  for (let i = 1; i < n.length; i += 3) n[i] = 1;
+  g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+  o.material = o.material.clone(); o.material.side = THREE.DoubleSide;
+  o.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
+}
+// uma "peça" do .glb pode ter várias malhas (tronco + folhas): cada uma vira um InstancedMesh com as mesmas matrizes
+function instancia(raiz, lugares, { normaisParaCima = false } = {}) {
+  raiz.position.set(0, 0, 0); raiz.rotation.set(0, 0, 0); raiz.scale.set(1, 1, 1); raiz.updateMatrixWorld(true);
+  const grupo = new THREE.Group(), m = new THREE.Matrix4();
+  raiz.traverse((o) => {
+    if (!o.isMesh) return;
+    if (normaisParaCima) normaisUp(o);
+    const im = new THREE.InstancedMesh(o.geometry, o.material, lugares.length);
+    lugares.forEach((L, i) => im.setMatrixAt(i, m.multiplyMatrices(L, o.matrixWorld)));
+    im.castShadow = im.receiveShadow = true; grupo.add(im);
+  });
+  scene.add(grupo); return grupo;
+}
+// posição no chão + giro + escala (+ leve inclinação opcional)
+const lugar = (x, z, { rot = rnd() * Math.PI * 2, s = 1, y = 0 } = {}) =>
+  new THREE.Matrix4().compose(new THREE.Vector3(x, altura(x, z) + y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), new THREE.Vector3(s, s, s));
+const livre = (x, z, folgaEst = 3.2, folgaVila = 0) => sdf(x, z) < -4 && distEstrada(x, z) > folgaEst && Math.hypot(x - VILA.x, z - VILA.z) > folgaVila;
+
+// ---- vila de Emaús: casas em volta de uma pracinha, currais e barracas
+const casas = [[VILA.x - 8, VILA.z + 3, 0.6, 1.05], [VILA.x + 1, VILA.z - 9, -0.2, 1.15], [VILA.x + 9, VILA.z + 2, -1.9, 1.0], [VILA.x - 3, VILA.z + 12, 3.0, 0.95], [VILA.x + 12, VILA.z - 10, -1.2, 0.9]];
+instancia(peca(gCasas, 'Casa_Cottage'), casas.map(([x, z, r, s]) => lugar(x, z, { rot: r, s })));
+instancia(peca(gTam, 'Tamareiras'), [lugar(VILA.x - 14, VILA.z - 4, { rot: 0.3 }), lugar(VILA.x + 15, VILA.z + 8, { rot: 2.2, s: 1.1 })]);
+instancia(peca(gBarr, 'Barraca3'), [lugar(VILA.x - 2, VILA.z + 2, { rot: 0.2, s: 1.2 }), lugar(VILA.x + 3, VILA.z + 5, { rot: -0.5, s: 1.2 })]);
+instancia(peca(gPast, 'Curral'), [lugar(VILA.x - 13, VILA.z + 14, { rot: 0.4, s: 3.4 })]);
+instancia(peca(gPast, 'Cocho'), [lugar(VILA.x - 10, VILA.z + 10, { rot: 0.9, s: 1.2 })]);
+instancia(peca(gPast, 'Cerca_Longa'), [-4, -1.3, 1.3, 4].map((o, i) => lugar(VILA.x - 15 + o * 1.6, VILA.z + 19 - i * 0.2, { rot: 0.1, s: 1.15 })));
+
+// ---- composição limpa: poucos objetos grandes, em MANCHAS, com bastante chão liso entre eles (como na referência)
+const bosque = (cx, cz, raio, n, minD = 4.2) => { const l = []; for (let i = 0; l.length < n && i < 800; i++) { const a = rnd() * 6.28, r = raio * Math.sqrt(rnd()), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+  if (livre(x, z, minD, 9) && !l.some(([px, pz]) => Math.hypot(px - x, pz - z) < 3.4)) l.push([x, z]); } return l; };
+const parte = (pts, k) => pts.filter((_, i) => i % k[0] === k[1]);
+// bosque de árvores frondosas (verdes e redondas) ao norte da estrada
+const bq = bosque(-14, -12, 11, 11);
+instancia(peca(gArv, 'Arvore_Grande'), parte(bq, [2, 0]).map(([x, z]) => lugar(x, z, { s: R(0.8, 1.05) })));
+instancia(peca(gArv, 'Arvore_Pequena'), parte(bq, [2, 1]).map(([x, z]) => lugar(x, z, { s: R(0.9, 1.2) })));
+// pequeno olival (só 5 oliveiras, para dar o toque de Emaús)
+const ol = bosque(4, -16, 7, 5, 4.5);
+['Oliveira2_Retorcida', 'Oliveira4_Ancia', 'Oliveira3_Vaso'].forEach((nm, i) => instancia(peca(gOliv, nm), ol.filter((_, k) => k % 3 === i).map(([x, z]) => lugar(x, z, { s: R(1.3, 1.7) }))));
+// ciprestes ao lado da vila
+const cp = [[VILA.x + 17, VILA.z + 10], [VILA.x + 19, VILA.z + 5.5], [VILA.x + 14.5, VILA.z + 14], [VILA.x - 18, VILA.z - 8]];
+instancia(peca(gCip, 'Cipreste1_Redondo'), cp.slice(0, 2).map(([x, z]) => lugar(x, z, { s: 1.4 }))); instancia(peca(gCip, 'Cipreste2_Esguio'), cp.slice(2).map(([x, z]) => lugar(x, z, { s: 1.5 })));
+// árvore solitária a sul e poucas pedras só junto à borda
+instancia(peca(gArv, 'Arvore_Grande'), [lugar(-6, 24, { s: 1.0 }), lugar(10, 27, { s: 0.9 })]);
+const rochasPos = Array.from({ length: 9 }, () => []);
+[[-30, 8], [-26, 29], [31, 26], [34, 6], [-33, -20], [12, -33], [-8, -34]].forEach(([x, z], i) => rochasPos[i % 9].push(lugar(x, z, { s: R(2.2, 3.2), y: -0.08 })));
+rochasPos.forEach((l, i) => l.length && instancia(peca(gRoch, 'Rocha' + (i + 1)), l));
+// duas manchas de margarida junto da estrada (as outras flores ficam de fora: poluem)
+[[-8, 18], [9, 13]].forEach(([x, z]) => instancia(peca(gFlor, 'Flor_Margarida_Mancha'), [0, 1].map((k) => lugar(x + k * 2.3, z + k * 1.1, { s: 2.2 })), { normaisParaCima: true }));
+
+
+/* =====================================================================
+   5. PERSONAGENS E ANIMAIS (esqueleto + AnimationMixer)
+   ===================================================================== */
+const mixers = [];
+function ator(g, lugarXZ, { anim = 'Parado', s = 1, rot = 0, tempo = rnd() * 3 } = {}) {
+  const raiz = cloneSkinned(g.scene); raiz.scale.setScalar(s); sombra(raiz);
+  raiz.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+  const h = new THREE.Group(); h.add(raiz); h.position.set(lugarXZ[0], altura(lugarXZ[0], lugarXZ[1]), lugarXZ[1]); h.rotation.y = rot; scene.add(h);
+  const mx = new THREE.AnimationMixer(raiz), acoes = {};
+  for (const cl of g.animations) acoes[cl.name] = mx.clipAction(cl);
+  const toca = (nome) => { for (const k in acoes) acoes[k].fadeOut(0.25); acoes[nome].reset().fadeIn(0.25).play(); };
+  acoes[anim].play(); acoes[anim].time = tempo; mixers.push(mx);
+  return { h, mx, acoes, toca };
+}
+// rebanho perto do curral e jumento amarrado na vila
+const ovelhas = [[-6, 9], [-8.5, 12], [-4, 13], [-9, 7], [-3, 8]].map(([dx, dz], i) => ator(gOve, [VILA.x + dx - 8, VILA.z + dz + 6], { anim: i % 3 ? 'Comer' : 'Parado', rot: R(0, 6.28), s: 1.1 }));
+ator(gJum, [VILA.x - 3.5, VILA.z - 1.5], { anim: 'Comer', rot: 1.2, s: 1.1 });
+
+// os dois discípulos e o viajante desconhecido (Lc 24.15-16: "seus olhos estavam impedidos de o reconhecer")
+const caminhantes = [
+  { a: ator(gCle, [0, 0], { anim: 'Andar' }), lado: -0.85, atraso: 0 },
+  { a: ator(gDis, [0, 0], { anim: 'Andar' }), lado: 0.85, atraso: 0.4 },
+  { a: ator(gOcu, [0, 0], { anim: 'Andar' }), lado: 0, atraso: -2.6 },
+];
+let sCam = 4;           // metros percorridos na estrada, ida e volta
+let sentido = 1; const compr = estrada.getLength(), VEL = 1.35;
+function andaGrupo(dt) {
+  sCam += sentido * VEL * dt;
+  if (sCam > compr - 4) sentido = -1; if (sCam < 3) sentido = 1;
+  for (const w of caminhantes) {
+    const s = THREE.MathUtils.clamp(sCam - sentido * w.atraso - 0, 0.1, compr - 0.1), u = s / compr;
+    const p = estrada.getPointAt(u), tg = estrada.getTangentAt(u).multiplyScalar(sentido);
+    const nx = -tg.z, nz = tg.x;
+    const x = p.x + nx * w.lado, z = p.z + nz * w.lado;
+    w.a.h.position.set(x, altura(x, z), z);
+    const alvoYaw = Math.atan2(tg.x, tg.z);
+    let d = alvoYaw - w.a.h.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+    w.a.h.rotation.y += d * Math.min(1, dt * 5);          // faz a curva suave (e o retorno em U)
+  }
+}
+
+/* =====================================================================
+   6. RÓTULOS (HTML por cima do canvas) com LOD: perto = texto, longe = pino
+   ===================================================================== */
+const camada = document.getElementById('rotulos'), rotulos = [];
+function rotulo(texto, emblema, cls, icone, getPos, { ate = 55, pinoDe = 48 } = {}) {
+  const el = document.createElement('div'); el.className = 'rot ' + cls; el.dataset.icone = icone;
+  el.innerHTML = `<b>${emblema}</b><span>${texto}</span>`; camada.appendChild(el);
+  rotulos.push({ el, getPos, ate, pinoDe });
+}
+const vp = new THREE.Vector3();
+rotulo('Cléopas', 'A', 'verde', '👤', () => caminhantes[0].a.h.position.clone().setY(caminhantes[0].a.h.position.y + 2.15), { ate: 40, pinoDe: 38 });
+rotulo('Discípulo', 'B', 'azul', '👤', () => caminhantes[1].a.h.position.clone().setY(caminhantes[1].a.h.position.y + 2.15), { ate: 40, pinoDe: 38 });
+rotulo('Um viajante', '?', '', '❔', () => caminhantes[2].a.h.position.clone().setY(caminhantes[2].a.h.position.y + 2.15), { ate: 40, pinoDe: 38 });
+rotulo('Emaús', '60', '', '🏠', () => new THREE.Vector3(VILA.x, altura(VILA.x, VILA.z) + 9, VILA.z), { ate: 200, pinoDe: 55 });
+function atualizaRotulos() {
+  for (const r of rotulos) {
+    vp.copy(r.getPos()).project(camera);
+    const vis = vp.z < 1 && Math.abs(vp.x) < 1.15 && Math.abs(vp.y) < 1.15 && dist < r.ate;
+    r.el.classList.toggle('oculto', !vis);
+    r.el.classList.toggle('pino', dist > r.pinoDe);
+    if (vis) r.el.style.transform = `translate(${((vp.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - vp.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%)`;
+  }
+}
+
+/* =====================================================================
+   7. LOOP
+   ===================================================================== */
+const bSeguir = document.getElementById('bSeguir'), bHora = document.getElementById('bHora'), info = document.getElementById('info');
+function toggleSeguir(v) { seguindo = v ?? !seguindo; bSeguir.classList.toggle('on', seguindo); }
+bSeguir.onclick = () => toggleSeguir();
+bHora.onclick = () => { hora = hora === 'manha' ? 'tarde' : 'manha'; bHora.textContent = hora === 'manha' ? 'Entardecer' : 'Manhã'; bHora.classList.toggle('on', hora === 'tarde'); };
+document.getElementById('bReset').onclick = () => { alvo.set(-26, 0, 17); distAlvo = 24; yaw = THREE.MathUtils.degToRad(-35); vel.set(0, 0, 0); toggleSeguir(false); };
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+const clock = new THREE.Clock(); let tMar = 0;
+function loop() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  for (const m of mixers) m.update(dt);
+  andaGrupo(dt);
+
+  // teclado (desktop)
+  const sp = dist * 0.9 * dt, fx = Math.sin(yaw), fz = Math.cos(yaw);
+  if (teclas.KeyW || teclas.ArrowUp) { alvo.x -= fx * sp; alvo.z -= fz * sp; seguindo && toggleSeguir(false); }
+  if (teclas.KeyS || teclas.ArrowDown) { alvo.x += fx * sp; alvo.z += fz * sp; seguindo && toggleSeguir(false); }
+  if (teclas.KeyA || teclas.ArrowLeft) { alvo.x -= fz * sp; alvo.z += fx * sp; seguindo && toggleSeguir(false); }
+  if (teclas.KeyD || teclas.ArrowRight) { alvo.x += fz * sp; alvo.z -= fx * sp; seguindo && toggleSeguir(false); }
+  if (teclas.KeyQ) yaw += dt * 1.2; if (teclas.KeyE) yaw -= dt * 1.2;
+
+  if (!ptrs.size) { alvo.addScaledVector(vel, dt); vel.multiplyScalar(Math.exp(-dt * 4)); }   // inércia depois de soltar
+  if (seguindo) { const p = caminhantes[0].a.h.position; alvo.x += (p.x - alvo.x) * (1 - Math.exp(-dt * 3)); alvo.z += (p.z - alvo.z) * (1 - Math.exp(-dt * 3)); }
+  limita();
+  dist += (distAlvo - dist) * (1 - Math.exp(-dt * 9));                                          // zoom suave
+
+  aplicaHora(dt);
+  tMar += dt; mapaMar.offset.set(tMar * 0.004, tMar * 0.006);
+  atualizaCamera(); atualizaRotulos();
+  info.textContent = `zoom ${dist.toFixed(0)} m · inclinação ${(pitchDe(dist) * 57.3).toFixed(0)}°`;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+toggleSeguir(true);
+const carga = document.getElementById('carga'); carga.style.opacity = 0; setTimeout(() => carga.remove(), 900);
+window.__emaus = { scene, camera, renderer, alvo, set: (d, y, x, z) => { toggleSeguir(false); distAlvo = dist = d; if (y != null) yaw = y; if (x != null) alvo.set(x, 0, z); } };   // gancho para testes
+loop();
+</script>
+</body>
+</html>
