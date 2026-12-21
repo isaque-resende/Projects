@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#86b9df">
+<title>Visualizador</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #c6e0ef; font: 14px/1.4 system-ui, sans-serif; color: #3a2e22; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; opacity: 0; transition: opacity .8s; }
+  canvas.on { opacity: 1; }
+  #topo { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; gap: 8px; align-items: flex-start; z-index: 2; pointer-events: none; }
+  #topo > * { pointer-events: auto; }
+  #voltar { background: #fffc; border-radius: 8px; padding: 6px 10px; color: #8a5a35; text-decoration: none; font-weight: 600; }
+  #info { background: #fffc; border-radius: 8px; padding: 6px 10px; }
+  #info b { display: block; color: #8a5a35; }
+  .barra { position: fixed; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 5px; z-index: 2; max-height: 30vh; overflow-y: auto; }
+  #pecas { bottom: max(10px, calc(env(safe-area-inset-bottom) + 6px)); }
+  #anims { bottom: max(10px, calc(env(safe-area-inset-bottom) + 6px)); }
+  #pecas:not(:empty) ~ #anims { bottom: auto; top: 70px; }
+  .barra button { border: 0; border-radius: 8px; padding: 7px 10px; font-size: 13px; background: #fffc; color: #3a2e22; cursor: pointer; }
+  .barra button.on { background: #8a5a35; color: #fff; }
+  #msg { position: fixed; inset: 0; display: grid; place-items: center; z-index: 1; color: #3a2e22; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="topo"><a id="voltar" href="./">← Outros assets</a><div id="info"><b id="titulo"></b><span id="dados"></span></div></div>
+<div id="pecas" class="barra"></div>
+<div id="anims" class="barra"></div>
+<div id="msg">Carregando…</div>
+<script type="module">
+// Visualizador comum da página "Outros assets": abre qualquer GLB do repositório.
+// ?glb=caminho do arquivo · &t=título · &kit=1 espalha as peças lado a lado (kits empilhados na origem)
+// Luz padrão: manhã no deserto.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const q = new URLSearchParams(location.search);
+const url = q.get('glb');
+const kit = q.get('kit') === '1';
+const titulo = q.get('t') || (url ? url.split('/').pop() : '');
+document.title = titulo;
+document.getElementById('titulo').textContent = titulo;
+const msg = document.getElementById('msg');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const ceu = (() => {
+  const c = document.createElement('canvas'); c.width = 2; c.height = 256;
+  const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#86b9df'); gr.addColorStop(0.55, '#c6e0ef'); gr.addColorStop(1, '#f2e6d0');
+  g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+scene.background = ceu;
+scene.add(new THREE.HemisphereLight(0xcfe6ff, 0xc9a47a, 1.35));
+const sol = new THREE.DirectionalLight(0xffe4bc, 3.2);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+sol.shadow.bias = -0.0004;
+sol.shadow.normalBias = 0.02;
+scene.add(sol, sol.target);
+
+const chao = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshStandardMaterial({ color: 0xd8c29a, roughness: 1 }));
+chao.rotation.x = -Math.PI / 2;
+chao.receiveShadow = true;
+scene.add(chao);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+let mixer = null;
+const relogio = new THREE.Clock();
+const pecas = [];
+
+function enquadrar(obj) {
+  const caixa = new THREE.Box3().setFromObject(obj);
+  if (caixa.isEmpty()) return;
+  const centro = caixa.getCenter(new THREE.Vector3());
+  const raio = Math.max(caixa.getSize(new THREE.Vector3()).length() / 2, 0.2);
+  const d = raio / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.05;
+  camera.near = Math.max(d / 500, 0.01); camera.far = d * 20; camera.updateProjectionMatrix();
+  camera.position.set(centro.x + d * 0.62, centro.y + d * 0.45, centro.z + d * 0.64);
+  controls.target.copy(centro);
+  controls.minDistance = raio * 0.3; controls.maxDistance = d * 4;
+  controls.update();
+  chao.scale.setScalar(raio * 3);
+  chao.position.set(centro.x, caixa.min.y - 0.002, centro.z);
+  sol.target.position.copy(centro);
+  sol.position.set(centro.x + raio * 1.2, centro.y + raio * 1.4, centro.z + raio * 0.8);
+  Object.assign(sol.shadow.camera, { left: -raio * 1.3, right: raio * 1.3, top: raio * 1.3, bottom: -raio * 1.3, near: raio * 0.05, far: raio * 5 });
+  sol.shadow.camera.updateProjectionMatrix();
+  scene.fog = new THREE.Fog(0xeae4d6, d * 1.6, d * 4);
+}
+
+function contarTriangulos(obj) {
+  let t = 0;
+  obj.traverse(o => {
+    if (!o.isMesh || !o.visible) return;
+    const g = o.geometry;
+    t += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
+  });
+  return Math.round(t);
+}
+const fmt = n => n.toLocaleString('pt-BR');
+
+// kit: cada nó raiz do arquivo vira uma peça, posta lado a lado numa grade
+async function montarKit(gltf) {
+  const json = gltf.parser.json;
+  const filhos = new Set();
+  json.nodes.forEach(n => (n.children || []).forEach(c => filhos.add(c)));
+  const raizes = json.nodes.map((n, i) => i).filter(i => !filhos.has(i));
+  const grupo = new THREE.Group();
+  const objs = [];
+  for (const i of raizes) {
+    const o = await gltf.parser.getDependency('node', i);
+    let tem = false; o.traverse(x => { if (x.isMesh) tem = true; });
+    if (!tem) continue;
+    o.position.set(0, 0, 0); o.updateMatrixWorld(true);
+    objs.push(o);
+  }
+  const caixas = objs.map(o => new THREE.Box3().setFromObject(o));
+  const lado = Math.max(...caixas.map(c => { const s = c.getSize(new THREE.Vector3()); return Math.max(s.x, s.z); })) * 1.25;
+  const cols = Math.ceil(Math.sqrt(objs.length));
+  objs.forEach((o, k) => {
+    const c = caixas[k], centro = c.getCenter(new THREE.Vector3());
+    const x = (k % cols - (cols - 1) / 2) * lado, z = (Math.floor(k / cols) - (Math.ceil(objs.length / cols) - 1) / 2) * lado;
+    o.position.set(x - centro.x, -c.min.y, z - centro.z);
+    grupo.add(o);
+  });
+  return { grupo, objs };
+}
+
+function sombras(obj) {
+  obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = !o.isSkinnedMesh; } });
+}
+
+function botoesPecas(grupo, objs) {
+  const barra = document.getElementById('pecas');
+  const todos = document.createElement('button');
+  todos.textContent = `Todas (${objs.length})`;
+  const lista = [todos];
+  const marcar = b => lista.forEach(x => x.classList.toggle('on', x === b));
+  todos.onclick = () => { objs.forEach(o => o.visible = true); marcar(todos); enquadrar(grupo); atualizarDados(grupo); };
+  barra.appendChild(todos);
+  objs.forEach(o => {
+    const b = document.createElement('button');
+    b.textContent = (o.name || 'peça').replace(/_/g, ' ');
+    b.onclick = () => { objs.forEach(x => x.visible = x === o); marcar(b); enquadrar(o); atualizarDados(o); };
+    lista.push(b); barra.appendChild(b);
+  });
+  marcar(todos);
+}
+
+function botoesAnims(raiz, anims) {
+  if (!anims.length) return;
+  mixer = new THREE.AnimationMixer(raiz);
+  const barra = document.getElementById('anims');
+  let atual = null; const lista = [];
+  const tocar = (clip, b) => {
+    const acao = mixer.clipAction(clip);
+    if (atual && atual !== acao) atual.fadeOut(0.25);
+    acao.reset().fadeIn(0.25).play(); atual = acao;
+    lista.forEach(x => x.classList.toggle('on', x === b));
+  };
+  anims.forEach((clip, k) => {
+    const b = document.createElement('button');
+    b.textContent = clip.name.replace(/_/g, ' ');
+    b.onclick = () => tocar(clip, b);
+    lista.push(b); barra.appendChild(b);
+    if (k === 0) tocar(clip, b);
+  });
+}
+
+let pecasTotal = 0;
+function atualizarDados(obj) {
+  const partes = [`${fmt(contarTriangulos(obj))} triângulos`];
+  if (pecasTotal > 1) partes.push(`${pecasTotal} peças`);
+  document.getElementById('dados').textContent = partes.join(' · ');
+}
+
+async function abrir() {
+  if (!url) { msg.textContent = 'Nenhum arquivo indicado.'; return; }
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync(url);
+  let raiz;
+  if (kit) {
+    const { grupo, objs } = await montarKit(gltf);
+    raiz = grupo; pecasTotal = objs.length;
+    if (objs.length > 1) botoesPecas(grupo, objs);
+  } else {
+    raiz = gltf.scene;
+  }
+  sombras(raiz);
+  scene.add(raiz);
+  raiz.updateMatrixWorld(true);
+  botoesAnims(kit ? raiz : gltf.scene, gltf.animations || []);
+  if (mixer) mixer.update(0.01);
+  enquadrar(raiz);
+  atualizarDados(raiz);
+  msg.remove();
+  renderer.domElement.classList.add('on');
+}
+abrir().catch(e => { msg.textContent = 'Não consegui abrir: ' + e.message; console.error(e); });
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(relogio.getDelta(), 0.05);
+  if (mixer) mixer.update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
