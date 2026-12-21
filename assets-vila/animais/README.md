@@ -35,9 +35,9 @@ Imagens do usuário, modeladas no Tripo, refeitas em malha leve (500 a 9 mil tri
 | `arara.glb` | arara, 1,3 m de asa a asa | Voar, Planar | 255 KB |
 | `peixe.glb` | peixe, 0,55 m | Nadar | 140 KB |
 | `borboleta.glb` | borboleta, 0,16 m | Voar | 52 KB |
-| `serpente.glb` | serpente com asas, 6,4 m | Enrolada (num tronco de 0,36 m de raio), Rastejar | 812 KB |
+| `serpente.glb` | serpente, 6,4 m (sem asas) | Enrolada (num tronco de 0,36 m de raio), Rastejar | 812 KB |
 
-As asas da serpente são malhas separadas (`asa_l`, `asa_r`): escondem-se quando ela perde as asas.
+A serpente não tem mais asas: as malhas `asa_l` e `asa_r` foram tiradas em 21/12. Os ossos das asas continuam no esqueleto.
 
 ## Como usar
 
